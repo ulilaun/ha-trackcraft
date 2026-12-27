@@ -1,4 +1,4 @@
-"""Sensoren aus Statistik, Form und Plan."""
+"""Sensoren aus Statistik, Form, Plan, Gesundheit und Aktivitäten."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfLength, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfLength, UnitOfMass, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
@@ -31,7 +31,7 @@ class TrackCraftSensorDescription(SensorEntityDescription):
     """Ein Wert aus der Quelle eines Bereichs; `None` heißt unbekannt."""
 
     area: str
-    value: Callable[[dict[str, Any]], StateType | date]
+    value: Callable[[Any], StateType | date | datetime]
     # Zeitraum in `GET /stats/dashboard`, mit dessen Beginn der Wert wieder bei 0 anfängt
     period: str | None = None
 
@@ -138,6 +138,39 @@ def _day(plan: dict[str, Any], item: dict[str, Any]) -> date:
     return date.fromisoformat(item["date"])
 
 
+def _measured(field: str) -> Callable[[list[dict[str, Any]]], StateType]:
+    """Wert aus der letzten Messung, die ihn enthält; die Liste beginnt mit der ältesten."""
+    return lambda measurements: next((m[field] for m in reversed(measurements) if m[field] is not None), None)
+
+
+def _health(key: str, field: str, unit: str | None = None) -> TrackCraftSensorDescription:
+    """Eine Körpermessung. Massen kommen in Gramm und erscheinen in Kilogramm."""
+    mass = unit == UnitOfMass.GRAMS
+    return TrackCraftSensorDescription(
+        key=key,
+        area="health",
+        value=_measured(field),
+        device_class=SensorDeviceClass.WEIGHT if mass else None,
+        native_unit_of_measurement=unit,
+        suggested_unit_of_measurement=UnitOfMass.KILOGRAMS if mass else None,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+    )
+
+
+def _activity(
+    key: str, value: Callable[[dict[str, Any]], StateType | datetime], **more: Any
+) -> TrackCraftSensorDescription:
+    """Angabe zur letzten Aktivität; markierte Fahrzeugfahrten wertet auch TrackCraft nicht aus."""
+
+    def from_activities(activities: list[dict[str, Any]]) -> StateType | datetime:
+        counted = (a for a in activities if (a["vehicle"] or {}).get("status") != "flagged")
+        last = next(counted, None)
+        return value(last) if last else None
+
+    return TrackCraftSensorDescription(key=key, area="activities", value=from_activities, **more)
+
+
 SENSORS = (
     *(_statistics(s, m, p) for s in ("all", *SPORTS) for m in METRICS for p in PERIODS),
     _form("fitness", "fitness"),
@@ -161,6 +194,47 @@ SENSORS = (
         lambda plan, goal: days_until(plan, goal["date"]),
         SensorDeviceClass.DURATION,
         UnitOfTime.DAYS,
+    ),
+    _health("weight", "weight_g", UnitOfMass.GRAMS),
+    _health("body_fat", "body_fat_pct", PERCENTAGE),
+    _health("body_water", "body_water_pct", PERCENTAGE),
+    _health("muscle_mass", "muscle_mass_g", UnitOfMass.GRAMS),
+    _health("bone_mass", "bone_mass_g", UnitOfMass.GRAMS),
+    _health("bmi", "bmi", "kg/m²"),
+    TrackCraftSensorDescription(
+        key="last_measurement",
+        area="health",
+        value=lambda measurements: datetime.fromisoformat(measurements[-1]["measured_at"]),
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    # Ein Zustand hat höchstens 255 Zeichen, ein Titel darf länger sein.
+    _activity("last_activity", lambda a: a["title"][:255]),
+    _activity(
+        "last_activity_sport",
+        lambda a: a["sport_class"] if a["sport_class"] in SPORTS else None,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(SPORTS),
+    ),
+    _activity(
+        "last_activity_start",
+        lambda a: datetime.fromisoformat(a["start_time"]),
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    _activity(
+        "last_activity_distance",
+        lambda a: a["distance_m"],
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.METERS,
+        suggested_unit_of_measurement=UnitOfLength.KILOMETERS,
+        suggested_display_precision=1,
+    ),
+    _activity(
+        "last_activity_moving_time",
+        lambda a: a["moving_time_ms"],
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MILLISECONDS,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
     ),
 )
 
@@ -186,7 +260,7 @@ class TrackCraftSensor(TrackCraftEntity, SensorEntity):
         self.entity_description = description
 
     @property
-    def native_value(self) -> StateType | date:
+    def native_value(self) -> StateType | date | datetime:
         """Wert aus der letzten Runde."""
         return self.entity_description.value(self._source) if self._source else None
 

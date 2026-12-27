@@ -1,6 +1,6 @@
 # Anforderungen
 
-Stand 27.12.2026. Die Schritte 1 und 2 (siehe [Reihenfolge](#10-reihenfolge)) sind gebaut. Ausgangspunkt ist [ulilaun/trackcraft#151](https://github.com/ulilaun/trackcraft/issues/151).
+Stand 27.12.2026. Die Schritte 1 bis 3 (siehe [Reihenfolge](#10-reihenfolge)) sind gebaut. Ausgangspunkt ist [ulilaun/trackcraft#151](https://github.com/ulilaun/trackcraft/issues/151).
 „Muss“ gehört in die erste Fassung, „Später“ ausdrücklich nicht.
 
 ## 1. Ziel
@@ -38,13 +38,14 @@ Entitäten. Kommt ein Bereich dazu, erscheinen sie ohne neue Einrichtung; fällt
 | E4 | Plan | Kalender mit den geplanten Einheiten als ganztägigen Terminen; Ziele als eigener Kalender | `GET /plan` | Muss |
 | E5 | Plan | nächste offene Einheit (Titel, Datum, Dauer), nächstes Ziel (Name, Datum) und Tage bis dahin | `GET /plan` | Muss |
 | E6 | Gesundheit | Gewicht, Körperfett, Körperwasser, Muskel- und Knochenmasse, BMI, Zeitpunkt der letzten Messung | `GET /body-measurements` | Muss |
-| E7 | Aktivitäten | letzte Aktivität: Titel, Sportart, Beginn, Distanz, Dauer | `GET /activities?limit=1` | Muss |
+| E7 | Aktivitäten | letzte Aktivität: Titel, Sportart, Beginn, Distanz, Bewegungszeit; markierte Fahrzeugfahrten zählen nicht | `GET /activities` | Muss |
 | E8 | Aktivitäten | erledigte Aktivitäten als eigener Kalender | `GET /activities` | Später |
 | E9 | Gesundheit | ältere Messungen als Langzeitstatistik übernehmen | `GET /body-measurements` | Später |
 
 Regeln dazu:
 
 - **Fehlende Werte sind unbekannt, nie 0.** Eine Woche ohne Training ist dagegen wirklich 0.
+- Jeder Gesundheitswert stammt aus der letzten Messung, die ihn enthält.
 - Einheiten metrisch wie in der API; die Umrechnung überlässt die Integration Home Assistant (`device_class`).
 - „Heute“ kommt aus der Antwort von TrackCraft (`today`), nicht aus der Uhr von Home Assistant.
 - Die Kennungen der Entitäten sind dauerhaft stabil; alle hängen an einem Gerät „TrackCraft“.
@@ -114,5 +115,5 @@ Entschieden am 27.12.2026:
 
 1. Verbindung und Einrichtung (V1–V7), Statistik, Form und Diagnosedaten. **Gebaut.**
 2. Plan mit Kalendern und Sensoren. **Gebaut.**
-3. Gesundheit und letzte Aktivität.
+3. Gesundheit und letzte Aktivität. **Gebaut.**
 4. Anleitung, HACS und erste Veröffentlichung.

@@ -1,6 +1,7 @@
 """Ein Abruf je Runde für alle Entitäten."""
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import timedelta, tzinfo
 from typing import Any
@@ -23,7 +24,7 @@ class TrackCraftData:
 
     access: dict[str, Any]
     timezone: tzinfo
-    sources: dict[str, dict[str, Any]] = field(default_factory=dict)
+    sources: dict[str, Any] = field(default_factory=dict)
 
     @property
     def areas(self) -> set[str]:
@@ -45,8 +46,14 @@ class TrackCraftCoordinator(DataUpdateCoordinator[TrackCraftData]):
             name=DOMAIN,
             update_interval=interval(entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)),
         )
-        # Bereich → Abruf; Bereiche ohne Eintrag nutzt die Integration noch nicht.
-        self._sources = {"statistics": client.dashboard, "form": client.form, "plan": self._plan}
+        # Bereich → Abruf; Bereiche ohne Eintrag (Segmente, Strecken) nutzt die Integration nicht.
+        self._sources: dict[str, Callable[[], Awaitable[Any]]] = {
+            "statistics": client.dashboard,
+            "form": client.form,
+            "plan": self._plan,
+            "health": self._measurements,
+            "activities": client.recent_activities,
+        }
         self._timezone: tzinfo = dt_util.UTC
         self.client = client
         self._failed: set[str] = set()
@@ -73,7 +80,11 @@ class TrackCraftCoordinator(DataUpdateCoordinator[TrackCraftData]):
         today = dt_util.now(self._timezone).date()
         return await self.client.plan(today - timedelta(days=1), today + timedelta(days=366))
 
-    async def _fetch(self, area: str) -> dict[str, Any] | None:
+    async def _measurements(self) -> list[dict[str, Any]]:
+        """Ein Jahr reicht für die letzten Werte; nicht jede Messung enthält alle."""
+        return await self.client.measurements(dt_util.utcnow().date() - timedelta(days=365))
+
+    async def _fetch(self, area: str) -> Any | None:
         """Eine Quelle; ihr Ausfall lässt die anderen weiterlaufen und steht einmal im Protokoll."""
         try:
             value = await self._sources[area]()

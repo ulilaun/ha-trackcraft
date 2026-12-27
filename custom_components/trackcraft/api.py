@@ -148,7 +148,16 @@ class TrackCraftClient:
             first = until + timedelta(days=1)
         return units
 
-    async def _get(self, path: str) -> dict[str, Any]:
+    async def recent_activities(self) -> list[dict[str, Any]]:
+        """Die jüngsten Aktivitäten, neueste zuerst; mehrere, weil markierte Fahrzeugfahrten nicht zählen."""
+        return await self._get("/activities?sort=-start_time&limit=10", list)
+
+    async def measurements(self, since: date) -> list[dict[str, Any]]:
+        """Messungen ab `since`, älteste zuerst; gibt es keine, alle."""
+        recent = await self._get(f"/body-measurements?from={since}T00:00:00Z", list)
+        return recent or await self._get("/body-measurements", list)
+
+    async def _get[T: (dict[str, Any], list[dict[str, Any]])](self, path: str, kind: type[T] = dict) -> T:
         operation = f"GET {path.partition('?')[0]}"
         try:
             # Keine Weiterleitungen: Das Token geht nur an die eingerichtete Adresse.
@@ -168,7 +177,7 @@ class TrackCraftClient:
         except (aiohttp.ClientError, TimeoutError, asyncio.IncompleteReadError, OSError) as err:
             raise CannotConnectError(f"{operation}: {type(err).__name__}") from err
 
-        if status == 200 and isinstance(body.get("data"), dict):
+        if status == 200 and isinstance(body.get("data"), kind):
             return body["data"]
         error = body.get("error")
         code = error.get("code") if isinstance(error, dict) else None

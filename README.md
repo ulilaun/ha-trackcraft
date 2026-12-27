@@ -5,9 +5,8 @@
 Bringt Werte aus [TrackCraft](https://github.com/ulilaun/trackcraft) nach Home Assistant. Die Integration liest nur und
 spricht direkt mit deinem TrackCraft im Heimnetz, ohne Cloud.
 
-> **Noch nicht fertig.** Trainingsumfang, Form und Trainingsplan gehen. Gesundheitswerte und die letzte Aktivität
-> folgen, siehe [Anforderungen](docs/anforderungen.md#10-reihenfolge). Bis dahin gibt es dafür die
-> [Sensoren aus einer YAML-Datei](https://github.com/ulilaun/trackcraft/blob/main/docs/anleitungen/home-assistant.md).
+> **Vor der ersten Veröffentlichung.** Alle geplanten Werte gehen, eine nummerierte Version gibt es noch nicht. Was
+> später dazukommen kann, steht in den [Anforderungen](docs/anforderungen.md).
 
 ## Was es gibt
 
@@ -18,6 +17,8 @@ spricht direkt mit deinem TrackCraft im Heimnetz, ohne Cloud.
 | Form | Fitness, Ermüdung, Form, Belastung der letzten 7 Tage |
 | Plan | Kalender **Trainingsplan** und **Ziele** |
 | Plan | nächste Einheit mit Datum und Dauer, nächstes Ziel mit Datum und Tagen bis dahin |
+| Gesundheit | Gewicht, Körperfett, Körperwasser, Muskel- und Knochenmasse, BMI, Zeitpunkt der letzten Messung |
+| Aktivitäten | letzte Aktivität mit Sportart, Beginn, Distanz und Bewegungszeit |
 
 Welche Entitäten erscheinen, bestimmst du in TrackCraft über die Bereiche des Zugangs. Gibst du später einen Bereich
 frei, kommen seine Entitäten von selbst dazu.
@@ -27,6 +28,14 @@ frei, kommen seine Entitäten von selbst dazu.
 Einheiten stehen als ganztägige Termine im Kalender. Erledigte sind mit ✓ gekennzeichnet, ausgelassene fehlen. Der
 Kalender **Trainingsplan** ist „an“, solange heute eine Einheit offen ist. Damit kannst du dich morgens erinnern lassen,
 und nach dem Training ist Ruhe. Geplant wird weiterhin in TrackCraft, der Kalender ist nur zum Lesen.
+
+### Gesundheitswerte
+
+Sie erscheinen nur, wenn du im Zugang den Bereich **Gesundheit** freigibst. Jeder Sensor zeigt den Wert aus der letzten
+Messung, die ihn enthält. Frühere Messungen übernimmt Home Assistant nicht, der Verlauf beginnt mit dem Einrichten.
+
+Nutzt dein Sprachassistent ein Cloud-Modell, gehen die für ihn freigegebenen Werte an dessen Anbieter. Gib ihm die
+Gesundheitswerte dann besser nicht frei.
 
 ## Voraussetzungen
 
@@ -43,8 +52,8 @@ und nach dem Training ist Ruhe. Geplant wird weiterhin in TrackCraft, der Kalend
 
 ## Einrichten
 
-1. In TrackCraft unter **Einstellungen → Zugänge** einen eigenen Zugang für Home Assistant anlegen, **Statistik**,
-   **Form** und **Plan** freigeben und das Token kopieren. „Darf planen“ kann aus bleiben.
+1. In TrackCraft unter **Einstellungen → Zugänge** einen eigenen Zugang für Home Assistant anlegen, die gewünschten
+   Bereiche aus der Tabelle oben freigeben und das Token kopieren. „Darf planen“ kann aus bleiben.
 2. In Home Assistant unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **TrackCraft** wählen.
 3. Adresse und Token eintragen. Hat TrackCraft sein Zertifikat selbst ausgestellt, auch den Inhalt der Datei
    `TrackCraft-CA.crt` einfügen. Das ist die Datei, die du auf dem Handy installiert hast.

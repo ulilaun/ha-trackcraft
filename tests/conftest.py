@@ -122,6 +122,24 @@ def plan(units: list | None = None, goals: list | None = None, today: str = "202
     return {"data": {"today": today, "units": units or [], "goals": goals or [], "zones_configured": True}}
 
 
+def measurement(day: str, weight_g: int, **values: Any) -> dict[str, Any]:
+    empty = dict.fromkeys(("body_fat_pct", "body_water_pct", "muscle_mass_g", "bone_mass_g", "bmi"))
+    return {"id": day, "measured_at": f"{day}T06:00:00.000Z", "weight_g": weight_g, **empty, **values}
+
+
+def activity(title: str, **values: Any) -> dict[str, Any]:
+    return {
+        "id": title,
+        "title": title,
+        "sport_class": "cycling",
+        "start_time": "2026-12-26T09:30:00.000Z",
+        "distance_m": 45300.0,
+        "moving_time_ms": 5_400_000,
+        "vehicle": None,
+        **values,
+    }
+
+
 def error(code: str) -> dict[str, Any]:
     return {"error": {"code": code, "message": "erfunden", "details": {}}}
 
@@ -134,6 +152,8 @@ def mock_api(mocker: AiohttpClientMocker, access_json: dict | None = None, **sou
         ("/stats/dashboard", "statistics", dashboard()),
         ("/form", "form", form()),
         ("/plan", "plan", plan()),
+        ("/body-measurements", "health", {"data": [], "meta": {"total": 0}}),
+        ("/activities", "activities", {"data": [], "meta": {"total": 0}}),
     ):
         status, body = sources.get(key, (200, default))
         mocker.get(f"{API}{path}", status=status, json=body)
