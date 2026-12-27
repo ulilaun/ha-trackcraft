@@ -13,7 +13,7 @@ spricht direkt mit deinem TrackCraft im Heimnetz, ohne Cloud.
 | Bereich im Zugang | Entitäten |
 | :--- | :--- |
 | Statistik | Distanz, Bewegungszeit, Höhenmeter und Anzahl der Aktivitäten, je für Woche, Monat und Jahr |
-| Statistik | dieselben Werte je Sportart; zuerst deaktiviert, einzeln einschaltbar |
+| Statistik | dieselben Werte je Sportart, wenn du sie unter **Konfigurieren** ankreuzt |
 | Form | Fitness, Ermüdung, Form, Belastung der letzten 7 Tage |
 | Plan | Kalender **Trainingsplan** und **Ziele** |
 | Plan | nächste Einheit mit Datum und Dauer, nächstes Ziel mit Datum und Tagen bis dahin |
@@ -40,31 +40,41 @@ Gesundheitswerte dann besser nicht frei.
 ## Voraussetzungen
 
 - TrackCraft ab 1.5
-- Home Assistant ab 2026.3
+- Home Assistant ab 2026.3 mit [HACS](https://hacs.xyz)
 - Home Assistant erreicht TrackCraft unter dem Namen, den du auch im Browser benutzt.
 
 ## Installieren
 
-1. In HACS über das Menü **Benutzerdefinierte Repositories** `https://github.com/ulilaun/ha-trackcraft` mit dem Typ
-   **Integration** hinzufügen und **TrackCraft** herunterladen. Ohne HACS: den Ordner `custom_components/trackcraft`
-   nach `custom_components/` im Konfigurationsordner von Home Assistant kopieren.
-2. Home Assistant neu starten.
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ulilaun&repository=ha-trackcraft&category=integration)
+
+Auf den Button klicken, in HACS **Herunterladen** wählen und Home Assistant neu starten.
+
+Ohne Button: in HACS über das Menü **Benutzerdefinierte Repositories** `https://github.com/ulilaun/ha-trackcraft` mit
+dem Typ **Integration** hinzufügen. Ohne HACS: den Ordner `custom_components/trackcraft` nach `custom_components/` im
+Konfigurationsordner von Home Assistant kopieren.
 
 ## Einrichten
 
-1. In TrackCraft unter **Einstellungen → Zugänge** einen eigenen Zugang für Home Assistant anlegen, die gewünschten
-   Bereiche aus der Tabelle oben freigeben und das Token kopieren. „Darf planen“ kann aus bleiben.
-2. In Home Assistant unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **TrackCraft** wählen.
-3. Adresse und Token eintragen. Hat TrackCraft sein Zertifikat selbst ausgestellt, auch den Inhalt der Datei
-   `TrackCraft-CA.crt` einfügen. Das ist die Datei, die du auf dem Handy installiert hast.
+1. In TrackCraft unter **Einstellungen → Zugänge** einen eigenen Zugang für Home Assistant anlegen und die gewünschten
+   Bereiche aus der Tabelle oben freigeben. „Darf planen“ kann aus bleiben.
+2. Den **Einrichtungscode** kopieren. Er enthält Adresse, Token und das Zertifikat deines TrackCraft und wird nur
+   einmal angezeigt. Behandle ihn wie ein Passwort.
+3. Auf den Button klicken, **Einrichtungscode einfügen** wählen und den Code einfügen.
 
-Den Abstand der Abfragen (zuerst 15 Minuten) änderst du über **Konfigurieren**, Adresse, Token und CA über
-**Neu konfigurieren**.
+[![Einrichtung starten](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=trackcraft)
+
+Alle Sensoren und Kalender der freigegebenen Bereiche sind danach da.
+
+**Ohne Code** gibst du Adresse, Token und bei einer eigenen CA den Inhalt ihres Zertifikats einzeln ein. Das brauchst du,
+wenn TrackCraft hinter einem Reverse Proxy mit eigener CA läuft. Dann fehlt das Zertifikat im Code.
+
+**Später ändern:** Sportarten und Abstand der Abfragen (zuerst 15 Minuten) über **Konfigurieren**, Adresse, Token und CA
+über **Neu konfigurieren**.
 
 ## Gut zu wissen
 
 - **Fehlt ein Wert, ist der Sensor unbekannt**, nicht 0. Im Studio gibt es zum Beispiel keine Distanz.
-- **Zugang widerrufen?** Home Assistant bittet dann um ein neues Token. Die Sensoren und ihr Verlauf bleiben.
+- **Zugang widerrufen?** Home Assistant bittet dann um den Code oder das Token eines neuen Zugangs. Die Sensoren und ihr Verlauf bleiben.
 - **Fehler melden:** Die herunterladbaren Diagnosedaten enthalten weder Adresse und Token noch Trainingswerte.
 
 ## Mitmachen

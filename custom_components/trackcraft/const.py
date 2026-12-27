@@ -8,6 +8,10 @@ LOGGER = logging.getLogger(__package__)
 
 CONF_CA = "ca_certificate"
 CONF_INTERVAL = "interval_minutes"
+CONF_SETUP_CODE = "setup_code"
+CONF_SPORTS = "sports"
+
+SPORTS = ("cycling", "ebike", "running", "skiing", "swimming", "studio")
 
 DEFAULT_INTERVAL = 15
 MIN_INTERVAL = 5

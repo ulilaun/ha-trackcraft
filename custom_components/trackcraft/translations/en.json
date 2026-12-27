@@ -4,6 +4,22 @@
       "user": {
         "title": "Connect to TrackCraft",
         "description": "In TrackCraft, create a separate access for Home Assistant under Settings → Access tokens and grant the areas you want to see here. “May plan” can stay off.",
+        "menu_options": {
+          "code": "Paste setup code",
+          "manual": "Enter address, token and CA one by one"
+        }
+      },
+      "code": {
+        "title": "Setup code",
+        "data": {
+          "setup_code": "Setup code"
+        },
+        "data_description": {
+          "setup_code": "TrackCraft shows it once when you create the access. It starts with tcsetup1."
+        }
+      },
+      "manual": {
+        "title": "Enter connection",
         "data": {
           "url": "Address",
           "token": "Token",
@@ -19,10 +35,10 @@
         "title": "New token required",
         "description": "TrackCraft no longer accepts the token; the access was probably revoked. Create a new one; your entities are kept.",
         "data": {
-          "token": "Token"
+          "token": "Setup code or token"
         },
         "data_description": {
-          "token": "Token of the new access."
+          "token": "From the new access in TrackCraft."
         }
       },
       "reconfigure": {
@@ -42,10 +58,11 @@
     "error": {
       "cannot_resolve": "Home Assistant cannot resolve the name. It has to be in the DNS of your home network.",
       "cannot_connect": "Nothing responds at this address. Is TrackCraft running, and is the port correct?",
-      "certificate": "The certificate does not match the address or the CA. With your own CA, paste the content of TrackCraft-CA.crt.",
+      "certificate": "The certificate does not match the address or the CA. If your TrackCraft has its own CA, enter the values one by one and paste its certificate.",
       "invalid_auth": "TrackCraft does not accept the token. Was it copied completely, and does the access still exist?",
       "host_not_allowed": "TrackCraft does not know this name. It has to be listed in allowed_origins of its configuration.",
       "unsupported": "No TrackCraft 1.5 or later responds here.",
+      "invalid_setup_code": "This is not a valid setup code. Was it copied completely? It starts with tcsetup1.",
       "invalid_url": "Please enter an address with https://.",
       "invalid_certificate": "This is not a readable certificate. It starts with -----BEGIN CERTIFICATE-----.",
       "unknown": "Unexpected error, see the log for details."
@@ -59,13 +76,27 @@
   "options": {
     "step": {
       "init": {
-        "title": "Polling",
+        "title": "Sports and polling",
         "data": {
+          "sports": "Separate sensors per sport",
           "interval_minutes": "Interval"
         },
         "data_description": {
-          "interval_minutes": "How often Home Assistant polls TrackCraft. The shortest interval is 5 minutes."
+          "interval_minutes": "How often Home Assistant polls TrackCraft. The shortest interval is 5 minutes.",
+          "sports": "Distance, moving time, elevation gain and count per week, month and year. Deselected sensors are removed."
         }
+      }
+    }
+  },
+  "selector": {
+    "sport": {
+      "options": {
+        "cycling": "Cycling",
+        "ebike": "E-bike",
+        "running": "Running",
+        "skiing": "Skiing",
+        "swimming": "Swimming",
+        "studio": "Gym"
       }
     }
   },

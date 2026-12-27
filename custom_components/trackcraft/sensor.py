@@ -13,9 +13,11 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import PERCENTAGE, UnitOfLength, UnitOfMass, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
+from .const import CONF_SPORTS, DOMAIN, SPORTS
 from .coordinator import TrackCraftConfigEntry, TrackCraftCoordinator
 from .entity import TrackCraftEntity, async_add_by_area
 from .plan import days_until, next_goal, next_unit, planned_minutes
@@ -23,7 +25,6 @@ from .plan import days_until, next_goal, next_unit, planned_minutes
 PARALLEL_UPDATES = 0
 
 PERIODS = ("week", "month", "year")
-SPORTS = ("cycling", "ebike", "running", "skiing", "swimming", "studio")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -34,6 +35,8 @@ class TrackCraftSensorDescription(SensorEntityDescription):
     value: Callable[[Any], StateType | date | datetime]
     # Zeitraum in `GET /stats/dashboard`, mit dessen Beginn der Wert wieder bei 0 anfängt
     period: str | None = None
+    # Nur mit dieser gewählten Sportart (Optionen)
+    sport: str | None = None
 
 
 @dataclass(frozen=True)
@@ -101,7 +104,7 @@ def _statistics(sport: str, metric: Metric, period: str) -> TrackCraftSensorDesc
         suggested_unit_of_measurement=metric.suggested_unit,
         suggested_display_precision=metric.precision,
         state_class=SensorStateClass.TOTAL,
-        entity_registry_enabled_default=sport == "all",
+        sport=None if sport == "all" else sport,
     )
 
 
@@ -242,10 +245,19 @@ SENSORS = (
 async def async_setup_entry(
     hass: HomeAssistant, entry: TrackCraftConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    """Sensoren der freien Bereiche."""
+    """Sensoren der freien Bereiche, je Sportart nur für die gewählten."""
     coordinator = entry.runtime_data
+    chosen = entry.options.get(CONF_SPORTS, [])
+    wanted = [d for d in SENSORS if d.sport is None or d.sport in chosen]
+    registry = er.async_get(hass)
+    for description in SENSORS:
+        # Abgewählte Sportarten sollen nicht als „nicht verfügbar“ stehen bleiben.
+        if description.sport and description.sport not in chosen:
+            unique_id = f"{entry.entry_id}_{description.key}"
+            if entity_id := registry.async_get_entity_id("sensor", DOMAIN, unique_id):
+                registry.async_remove(entity_id)
     async_add_by_area(
-        entry, async_add_entities, lambda areas: [TrackCraftSensor(coordinator, d) for d in SENSORS if d.area in areas]
+        entry, async_add_entities, lambda areas: [TrackCraftSensor(coordinator, d) for d in wanted if d.area in areas]
     )
 
 

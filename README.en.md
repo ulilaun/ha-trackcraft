@@ -13,7 +13,7 @@ and talks directly to your TrackCraft at home, without any cloud.
 | Area of the access | Entities |
 | :--- | :--- |
 | Statistics | Distance, moving time, elevation gain and number of activities, each for week, month and year |
-| Statistics | The same values per sport; disabled at first, enable the ones you want |
+| Statistics | The same values per sport, if you tick it under **Configure** |
 | Form | Fitness, fatigue, form, load of the last 7 days |
 | Plan | Calendars **Training plan** and **Goals** |
 | Plan | Next session with date and duration, next goal with date and days left |
@@ -40,30 +40,41 @@ values in that case.
 ## Requirements
 
 - TrackCraft 1.5 or later
-- Home Assistant 2026.3 or later
+- Home Assistant 2026.3 or later with [HACS](https://hacs.xyz)
 - Home Assistant reaches TrackCraft under the same name you use in the browser.
 
 ## Install
 
-1. In HACS, open **Custom repositories** from the menu, add `https://github.com/ulilaun/ha-trackcraft` with the type
-   **Integration**, and download **TrackCraft**. Without HACS: copy the folder `custom_components/trackcraft` to
-   `custom_components/` in the configuration folder of Home Assistant.
-2. Restart Home Assistant.
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ulilaun&repository=ha-trackcraft&category=integration)
+
+Click the button, choose **Download** in HACS and restart Home Assistant.
+
+Without the button: in HACS, open **Custom repositories** from the menu and add
+`https://github.com/ulilaun/ha-trackcraft` with the type **Integration**. Without HACS: copy the folder
+`custom_components/trackcraft` to `custom_components/` in the configuration folder of Home Assistant.
 
 ## Set up
 
-1. In TrackCraft, create a separate access for Home Assistant under **Settings → Access tokens**, grant the areas
-   you want from the table above, and copy the token. "May plan" can stay off.
-2. In Home Assistant, go to **Settings → Devices & services → Add integration** and choose **TrackCraft**.
-3. Enter the address and the token. If TrackCraft issued its own certificate, also paste the content of the file
-   `TrackCraft-CA.crt`. It is the file you installed on your phone.
+1. In TrackCraft, create a separate access for Home Assistant under **Settings → Access tokens** and grant the areas you
+   want from the table above. "May plan" can stay off.
+2. Copy the **setup code**. It contains the address, the token and the certificate of your TrackCraft and is shown only
+   once. Treat it like a password.
+3. Click the button, choose **Paste setup code** and paste the code.
 
-Change the polling interval (15 minutes at first) with **Configure**, and address, token and CA with **Reconfigure**.
+[![Start the setup](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=trackcraft)
+
+All sensors and calendars of the granted areas are there afterwards.
+
+**Without the code**, enter the address, the token and, with your own CA, the content of its certificate one by one. You
+need this if TrackCraft runs behind a reverse proxy with its own CA. The code has no certificate then.
+
+**Change it later:** sports and polling interval (15 minutes at first) with **Configure**; address, token and CA with
+**Reconfigure**.
 
 ## Good to know
 
 - **A missing value makes the sensor unknown**, not 0. The gym, for example, has no distance.
-- **Access revoked?** Home Assistant asks for a new token. Your sensors and their history are kept.
+- **Access revoked?** Home Assistant asks for the code or token of a new access. Your sensors and their history are kept.
 - **Reporting a bug:** the downloadable diagnostics contain neither address and token nor training values.
 
 ## Contributing

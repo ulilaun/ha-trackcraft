@@ -14,9 +14,9 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.trackcraft.const import CONF_CA, CONF_INTERVAL, DOMAIN
+from custom_components.trackcraft.const import CONF_CA, CONF_INTERVAL, CONF_SETUP_CODE, CONF_SPORTS, DOMAIN
 
-from .conftest import API, TOKEN, URL, access, error, mock_api
+from .conftest import API, TOKEN, URL, access, error, mock_api, setup_code
 
 INPUT = {CONF_URL: f"{URL}/", CONF_TOKEN: f" {TOKEN} "}
 KEY = SimpleNamespace(host="trackcraft.home.arpa", port=443, ssl=True, is_ssl=True)
@@ -24,6 +24,9 @@ KEY = SimpleNamespace(host="trackcraft.home.arpa", port=443, ssl=True, is_ssl=Tr
 
 async def start(hass: HomeAssistant, values: dict[str, Any] = INPUT) -> dict[str, Any]:
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert flow["type"] is FlowResultType.MENU
+    step = "code" if CONF_SETUP_CODE in values else "manual"
+    flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {"next_step_id": step})
     assert flow["type"] is FlowResultType.FORM
     return await hass.config_entries.flow.async_configure(flow["flow_id"], values)
 
@@ -155,6 +158,46 @@ async def test_interval(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.runtime_data.update_interval.total_seconds() == 15 * 60
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    await hass.config_entries.options.async_configure(result["flow_id"], {CONF_INTERVAL: 30})
+    await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SPORTS: [], CONF_INTERVAL: 30})
     await hass.async_block_till_done()
     assert entry.runtime_data.update_interval.total_seconds() == 30 * 60
+
+
+async def test_setup_with_code(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, ca_pem: str) -> None:
+    mock_api(aioclient_mock)
+    result = await start(hass, {CONF_SETUP_CODE: f" {setup_code(ca=ca_pem)}\n"})
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_URL: URL, CONF_TOKEN: TOKEN, CONF_CA: ca_pem}
+
+
+@pytest.mark.parametrize(
+    "code", [TOKEN, "tcsetup1.abc", setup_code(url="http://x.home.arpa"), setup_code(ca="kein Zertifikat")]
+)
+async def test_unusable_code(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, code: str) -> None:
+    result = await start(hass, {CONF_SETUP_CODE: code})
+    assert list(result["errors"].values()) == ["invalid_setup_code"]
+    assert aioclient_mock.call_count == 0
+
+    mock_api(aioclient_mock)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_SETUP_CODE: setup_code()})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_code_with_connection_error(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    aioclient_mock.get(f"{API}/access", status=401, json=error("token_invalid"))
+    result = await start(hass, {CONF_SETUP_CODE: setup_code()})
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_reauth_with_code_also_updates_the_ca(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entry: MockConfigEntry, ca_pem: str
+) -> None:
+    """Nach `cert --new-ca` und neuem Zugang genügt der neue Code."""
+    mock_api(aioclient_mock)
+    result = await entry.start_reauth_flow(hass)
+    code = setup_code(token="tc_neu", ca=ca_pem)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_TOKEN: code})
+    await hass.async_block_till_done()
+    assert result["reason"] == "reauth_successful"
+    assert entry.data == {CONF_URL: URL, CONF_TOKEN: "tc_neu", CONF_CA: ca_pem}
