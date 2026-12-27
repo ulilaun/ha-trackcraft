@@ -1,6 +1,7 @@
 {
   "domain": "trackcraft",
   "name": "TrackCraft",
+  "categories": ["health_wellbeing"],
   "codeowners": ["@ulilaun"],
   "config_flow": true,
   "documentation": "https://github.com/ulilaun/ha-trackcraft",

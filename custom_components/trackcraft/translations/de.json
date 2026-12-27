@@ -10,7 +10,7 @@
           "ca_certificate": "CA-Zertifikat"
         },
         "data_description": {
-          "url": "Wie im Browser, z. B. https://trackcraft.home.arpa. Keine IP-Adresse.",
+          "url": "Wie im Browser, z. B. {example_url}. Keine IP-Adresse.",
           "token": "TrackCraft zeigt es beim Anlegen des Zugangs einmal an.",
           "ca_certificate": "Inhalt der Datei TrackCraft-CA.crt, mit den Zeilen BEGIN und END. Leer lassen, wenn das Zertifikat von einer öffentlichen Stelle kommt."
         }
@@ -33,7 +33,7 @@
           "ca_certificate": "CA-Zertifikat"
         },
         "data_description": {
-          "url": "Wie im Browser, z. B. https://trackcraft.home.arpa. Keine IP-Adresse.",
+          "url": "Wie im Browser, z. B. {example_url}. Keine IP-Adresse.",
           "token": "Leer lassen, um das bisherige zu behalten.",
           "ca_certificate": "Inhalt der Datei TrackCraft-CA.crt, mit den Zeilen BEGIN und END. Leer lassen, wenn das Zertifikat von einer öffentlichen Stelle kommt."
         }

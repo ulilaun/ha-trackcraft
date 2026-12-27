@@ -20,6 +20,9 @@ from .api import InvalidCertificateError, InvalidUrlError, TrackCraftError, norm
 from .client import async_create_client
 from .const import CONF_CA, CONF_INTERVAL, DEFAULT_INTERVAL, DOMAIN, LOGGER, MAX_INTERVAL, MIN_INTERVAL
 
+# hassfest erlaubt in Übersetzungen keine Adressen.
+EXAMPLE_URL = "https://trackcraft.home.arpa"
+
 URL = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
 TOKEN = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="off"))
 CA = TextSelector(TextSelectorConfig(multiline=True))
@@ -86,7 +89,10 @@ class TrackCraftConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Formular mit den bisherigen Werten."""
         return self.async_show_form(
-            step_id=step, data_schema=self.add_suggested_values_to_schema(schema, values), errors=errors
+            step_id=step,
+            data_schema=self.add_suggested_values_to_schema(schema, values),
+            errors=errors,
+            description_placeholders={"example_url": EXAMPLE_URL},
         )
 
     async def _save(self, entry: ConfigEntry, access_id: str, data: dict[str, Any]) -> ConfigFlowResult:
