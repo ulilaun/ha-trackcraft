@@ -1,5 +1,7 @@
 """Erfundene Antworten von TrackCraft; Aufbau wie in dessen docs/api/openapi.yaml."""
 
+import base64
+import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -157,6 +159,12 @@ def mock_api(mocker: AiohttpClientMocker, access_json: dict | None = None, **sou
     ):
         status, body = sources.get(key, (200, default))
         mocker.get(f"{API}{path}", status=status, json=body)
+
+
+def setup_code(url: str = URL, token: str = TOKEN, ca: str | None = None, **more: Any) -> str:
+    """Wie ihn TrackCraft beim Anlegen eines Zugangs zeigt."""
+    content = json.dumps({"url": url, "token": token, "ca": ca, **more})
+    return "tcsetup1." + base64.urlsafe_b64encode(content.encode()).decode().rstrip("=")
 
 
 @pytest.fixture

@@ -4,6 +4,9 @@ Der Vertrag steht in docs/api/openapi.yaml von TrackCraft. Meldungen enthalten n
 """
 
 import asyncio
+import base64
+import binascii
+import json
 import re
 import ssl
 from datetime import date, timedelta
@@ -15,6 +18,8 @@ from yarl import URL
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 # Größte Spanne von `GET /plan`
 PLAN_DAYS = timedelta(days=400)
+
+SETUP_PREFIX = "tcsetup1."
 
 _PEM = re.compile(r"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", re.DOTALL)
 
@@ -71,6 +76,32 @@ class InvalidUrlError(ValueError):
 
 class InvalidCertificateError(ValueError):
     """Der eingefügte Text ist kein Zertifikat."""
+
+
+class InvalidSetupCodeError(ValueError):
+    """Der eingefügte Text ist kein Einrichtungscode dieser Fassung."""
+
+
+def is_setup_code(text: str) -> bool:
+    """Ob der Text ein Einrichtungscode ist, kein Token."""
+    return text.strip().startswith(SETUP_PREFIX)
+
+
+def parse_setup_code(text: str) -> tuple[str, str, str | None]:
+    """Adresse, Token und CA aus dem Einrichtungscode von TrackCraft (RFC-0011 dort)."""
+    code = "".join(text.split())
+    if not code.startswith(SETUP_PREFIX):
+        raise InvalidSetupCodeError
+    body = code.removeprefix(SETUP_PREFIX)
+    try:
+        content = json.loads(base64.b64decode(body + "=" * (-len(body) % 4), altchars=b"-_", validate=True))
+        url, token, ca = content["url"], content["token"], content["ca"]
+    except binascii.Error, ValueError, KeyError, TypeError:
+        # Ohne Ursache: Sie könnte Teile des Tokens enthalten.
+        raise InvalidSetupCodeError from None
+    if not isinstance(url, str) or not isinstance(token, str) or not (ca is None or isinstance(ca, str)):
+        raise InvalidSetupCodeError
+    return url, token, ca
 
 
 def normalize_url(text: str) -> str:

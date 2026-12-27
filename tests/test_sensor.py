@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.trackcraft.const import DOMAIN
+from custom_components.trackcraft.const import CONF_INTERVAL, CONF_SPORTS, DOMAIN
 from custom_components.trackcraft.diagnostics import async_get_config_entry_diagnostics
 from custom_components.trackcraft.sensor import SENSORS
 
@@ -49,14 +49,32 @@ async def test_values(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, 
     assert aioclient_mock.call_count == 3
 
 
-async def test_sports_are_disabled_at_first(
+async def choose(hass: HomeAssistant, entry: MockConfigEntry, *sports: str) -> None:
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SPORTS: list(sports), CONF_INTERVAL: 15})
+    await hass.async_block_till_done()
+
+
+async def test_sports_are_chosen_in_the_options(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entry: MockConfigEntry
 ) -> None:
     mock_api(aioclient_mock)
     await setup(hass, entry)
-    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entities) == sum(1 for d in SENSORS if d.area in ("statistics", "form")) == 7 * 4 * 3 + 4
-    assert sum(1 for e in entities if not e.disabled) == 4 * 3 + 4
+
+    def entities() -> list[er.RegistryEntry]:
+        return er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+
+    totals = 4 * 3 + 4
+    assert len(entities()) == totals
+    await choose(hass, entry, "studio", "cycling")
+    assert len(entities()) == totals + 2 * 4 * 3
+    assert not [e for e in entities() if e.disabled]
+    assert float(state(hass, entry, "cycling_distance_month")) == 45.3
+
+    # Abgewählt: weg, statt dauerhaft „nicht verfügbar“
+    await choose(hass, entry, "studio")
+    assert len(entities()) == totals + 4 * 3
+    assert state(hass, entry, "cycling_distance_month") is None
 
 
 async def test_missing_values_are_unknown(
@@ -65,12 +83,7 @@ async def test_missing_values_are_unknown(
     """Im Studio gibt es keine Distanz; ohne Aktivitäten gibt es keine Form."""
     mock_api(aioclient_mock, form=(200, form(first_date=None)))
     await setup(hass, entry)
-    registry = er.async_get(hass)
-    for key in ("studio_distance_month", "studio_moving_time_month"):
-        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}")
-        registry.async_update_entity(entity_id, disabled_by=None)
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
+    await choose(hass, entry, "studio")
     assert state(hass, entry, "studio_distance_month") == STATE_UNKNOWN
     assert float(state(hass, entry, "studio_moving_time_month")) == 0.5
     assert state(hass, entry, "fitness") == STATE_UNKNOWN

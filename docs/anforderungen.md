@@ -16,7 +16,7 @@ anzeigen, freie Fragen an ein Sprachmodell (dafür gibt es `trackcraft mcp`).
 
 | Nr. | Anforderung | Stufe |
 | :--- | :--- | :--- |
-| V1 | Einrichtung in der Oberfläche mit Adresse, Token und CA-Datei. Kein YAML. | Muss |
+| V1 | Einrichtung in der Oberfläche, kein YAML: mit dem Einrichtungscode aus TrackCraft (Adresse, Token und CA in einem Text) oder mit einzelnen Werten. | Muss |
 | V2 | Nur REST-API (`/api/v1`) mit dem Token eines TrackCraft-Zugangs als `Authorization: Bearer`. Kein MCP. | Muss |
 | V3 | Das Zertifikat wird geprüft, bei eigener CA gegen die angegebene CA. Einen Schalter zum Abschalten der Prüfung gibt es nicht. Ohne CA-Angabe gelten die öffentlichen CAs. | Muss |
 | V4 | Beim Einrichten prüft `GET /access` Adresse und Token. Jede Fehlerursache hat eine eigene Meldung: Name nicht auflösbar, nicht erreichbar, Zertifikat, Token ungültig (401), Name nicht in `allowed_origins` (403 `host_not_allowed`), TrackCraft zu alt. | Muss |
@@ -33,7 +33,7 @@ Entitäten. Kommt ein Bereich dazu, erscheinen sie ohne neue Einrichtung; fällt
 | Nr. | Bereich | Entitäten | Quelle | Stufe |
 | :--- | :--- | :--- | :--- | :--- |
 | E1 | Statistik | Distanz, Bewegungszeit, Höhenmeter und Anzahl, je für Woche, Monat und Jahr, über alle Sportarten | `GET /stats/dashboard` | Muss |
-| E2 | Statistik | dieselben Werte je Sportart; angelegt, aber von Haus aus deaktiviert | `GET /stats/dashboard` | Muss |
+| E2 | Statistik | dieselben Werte je Sportart, nur für die in den Optionen gewählten | `GET /stats/dashboard` | Muss |
 | E3 | Form | Fitness, Ermüdung, Form, Belastung der letzten 7 Tage | `GET /form` | Muss |
 | E4 | Plan | Kalender mit den geplanten Einheiten als ganztägigen Terminen; Ziele als eigener Kalender | `GET /plan` | Muss |
 | E5 | Plan | nächste offene Einheit (Titel, Datum, Dauer), nächstes Ziel (Name, Datum) und Tage bis dahin | `GET /plan` | Muss |
@@ -104,9 +104,9 @@ Entschieden am 27.12.2026:
 
 | Nr. | Frage | Entscheidung |
 | :--- | :--- | :--- |
-| O1 | Wie kommt die CA in die Einrichtung? | Inhalt der `.crt` einfügen; geht auf jeder Installationsart |
+| O1 | Wie kommt die CA in die Einrichtung? | steckt im Einrichtungscode; sonst Inhalt der `.crt` einfügen |
 | O2 | Mindestversion von Home Assistant | 2026.3, wegen der Symbole |
-| O3 | Kennzahlen je Sportart (E2) | alle anlegen, aber deaktiviert |
+| O3 | Kennzahlen je Sportart (E2) | Auswahl in den Optionen; abgewählte Sensoren werden entfernt |
 | O4 | Bleiben erledigte Einheiten im Kalender? | ja, im Titel mit ✓ gekennzeichnet; ausgelassene fehlen. Der Kalenderzustand richtet sich nach offenen Einheiten |
 | O5 | Termine im Kalender anlegen und verschieben? | erst nach der lesenden Fassung |
 | O6 | Lizenz | AGPL-3.0-or-later wie TrackCraft |

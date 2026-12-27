@@ -11,14 +11,36 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
-from .api import InvalidCertificateError, InvalidUrlError, TrackCraftError, normalize_ca, normalize_url
+from .api import (
+    InvalidCertificateError,
+    InvalidUrlError,
+    TrackCraftError,
+    is_setup_code,
+    normalize_ca,
+    normalize_url,
+    parse_setup_code,
+)
 from .client import async_create_client
-from .const import CONF_CA, CONF_INTERVAL, DEFAULT_INTERVAL, DOMAIN, LOGGER, MAX_INTERVAL, MIN_INTERVAL
+from .const import (
+    CONF_CA,
+    CONF_INTERVAL,
+    CONF_SETUP_CODE,
+    CONF_SPORTS,
+    DEFAULT_INTERVAL,
+    DOMAIN,
+    LOGGER,
+    MAX_INTERVAL,
+    MIN_INTERVAL,
+    SPORTS,
+)
 
 # hassfest erlaubt in Übersetzungen keine Adressen.
 EXAMPLE_URL = "https://trackcraft.home.arpa"
@@ -27,7 +49,8 @@ URL = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
 TOKEN = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="off"))
 CA = TextSelector(TextSelectorConfig(multiline=True))
 
-USER_SCHEMA = vol.Schema({vol.Required(CONF_URL): URL, vol.Required(CONF_TOKEN): TOKEN, vol.Optional(CONF_CA): CA})
+CODE_SCHEMA = vol.Schema({vol.Required(CONF_SETUP_CODE): TOKEN})
+MANUAL_SCHEMA = vol.Schema({vol.Required(CONF_URL): URL, vol.Required(CONF_TOKEN): TOKEN, vol.Optional(CONF_CA): CA})
 # Beim Ändern bleibt das Token stehen, wenn das Feld leer ist; angezeigt wird es nie.
 RECONFIGURE_SCHEMA = vol.Schema(
     {vol.Required(CONF_URL): URL, vol.Optional(CONF_TOKEN): TOKEN, vol.Optional(CONF_CA): CA}
@@ -43,19 +66,38 @@ class TrackCraftConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlowWithReload:
-        """Abfrageabstand."""
+        """Sportarten und Abfrageabstand."""
         return TrackCraftOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Adresse, Token und CA."""
+        """Einrichtungscode oder Einzelwerte."""
+        return self.async_show_menu(step_id="user", menu_options=["code", "manual"])
+
+    async def async_step_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Alles in einem Text aus TrackCraft."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            data, access_id = await self._check(user_input, errors)
-            if access_id:
-                await self.async_set_unique_id(access_id)
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="TrackCraft", data=data)
-        return self._form("user", USER_SCHEMA, user_input, errors)
+            code = user_input[CONF_SETUP_CODE]
+            if not is_setup_code(code):
+                errors[CONF_SETUP_CODE] = "invalid_setup_code"
+            elif result := await self._create({CONF_TOKEN: code}, errors):
+                return result
+        return self._form("code", CODE_SCHEMA, user_input, errors)
+
+    async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Adresse, Token und CA einzeln."""
+        errors: dict[str, str] = {}
+        if user_input is not None and (result := await self._create(user_input, errors)):
+            return result
+        return self._form("manual", MANUAL_SCHEMA, user_input, errors)
+
+    async def _create(self, values: Mapping[str, Any], errors: dict[str, str]) -> ConfigFlowResult | None:
+        data, access_id = await self._check(values, errors)
+        if not access_id:
+            return None
+        await self.async_set_unique_id(access_id)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title="TrackCraft", data=data)
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         """Das Token gilt nicht mehr."""
@@ -103,7 +145,17 @@ class TrackCraftConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_update_reload_and_abort(entry, unique_id=access_id, data=data)
 
     async def _check(self, values: Mapping[str, Any], errors: dict[str, str]) -> tuple[dict[str, Any], str | None]:
-        """Eingaben prüfen und den Zugang lesen; bei Fehlern keine Kennung."""
+        """Eingaben prüfen und den Zugang lesen; bei Fehlern keine Kennung.
+
+        Ein Einrichtungscode im Feld für das Token ersetzt auch Adresse und CA.
+        """
+        if is_setup_code(values[CONF_TOKEN]):
+            try:
+                url, token, ca = parse_setup_code(values[CONF_TOKEN])
+                values = {CONF_URL: normalize_url(url), CONF_TOKEN: token, CONF_CA: normalize_ca(ca)}
+            except ValueError:
+                errors["base"] = "invalid_setup_code"
+                return {}, None
         data: dict[str, Any] = {CONF_TOKEN: values[CONF_TOKEN].strip()}
         try:
             data[CONF_URL] = normalize_url(values[CONF_URL])
@@ -133,18 +185,35 @@ class TrackCraftConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class TrackCraftOptionsFlow(OptionsFlowWithReload):
-    """Abfrageabstand in Minuten."""
+    """Sportarten und Abfrageabstand."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Einzige Seite."""
         if user_input is not None:
-            return self.async_create_entry(data={CONF_INTERVAL: int(user_input[CONF_INTERVAL])})
+            chosen = user_input[CONF_SPORTS]
+            return self.async_create_entry(
+                data={
+                    CONF_SPORTS: [s for s in SPORTS if s in chosen],
+                    CONF_INTERVAL: int(user_input[CONF_INTERVAL]),
+                }
+            )
+        sports = SelectSelector(
+            SelectSelectorConfig(
+                options=list(SPORTS), multiple=True, mode=SelectSelectorMode.LIST, translation_key="sport"
+            )
+        )
         number = NumberSelector(
             NumberSelectorConfig(
                 min=MIN_INTERVAL, max=MAX_INTERVAL, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="min"
             )
         )
-        current = self.config_entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)
+        options = self.config_entry.options
         return self.async_show_form(
-            step_id="init", data_schema=vol.Schema({vol.Required(CONF_INTERVAL, default=current): number})
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_SPORTS, default=options.get(CONF_SPORTS, [])): sports,
+                    vol.Required(CONF_INTERVAL, default=options.get(CONF_INTERVAL, DEFAULT_INTERVAL)): number,
+                }
+            ),
         )

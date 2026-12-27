@@ -6,6 +6,8 @@ import pytest
 
 from custom_components.trackcraft import api
 
+from .conftest import TOKEN, URL, setup_code
+
 
 @pytest.mark.parametrize(
     ("text", "expected"),
@@ -48,3 +50,30 @@ def test_no_certificate() -> None:
         api.normalize_ca("kein Zertifikat")
     with pytest.raises(api.InvalidCertificateError):
         api.create_ssl_context(api.normalize_ca("-----BEGIN CERTIFICATE-----AAAA-----END CERTIFICATE-----"))
+
+
+def test_setup_code(ca_pem: str) -> None:
+    assert api.parse_setup_code(setup_code(ca=ca_pem)) == (URL, TOKEN, ca_pem)
+    # Umbrüche beim Kopieren schaden nicht, künftige Zusatzfelder auch nicht.
+    code = setup_code(neu=1)
+    assert api.parse_setup_code(f" {code[:30]}\n{code[30:]} ") == (URL, TOKEN, None)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        TOKEN,
+        "tcsetup1.",
+        "tcsetup1.%%%",
+        "tcsetup1.e30",
+        "tcsetup1.W10",
+        setup_code()[:-9],
+        setup_code().replace("tcsetup1.", "tcsetup2."),
+        setup_code(token=None),
+        setup_code(ca=5),
+    ],
+)
+def test_broken_setup_code_does_not_reveal_anything(code: str) -> None:
+    with pytest.raises(api.InvalidSetupCodeError) as caught:
+        api.parse_setup_code(code)
+    assert str(caught.value) == ""
