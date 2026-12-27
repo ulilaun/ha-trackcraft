@@ -89,6 +89,39 @@ def form(first_date: str | None = "2026-01-02") -> dict[str, Any]:
     }
 
 
+def unit(day: str, title: str, status: str = "planned", **values: Any) -> dict[str, Any]:
+    return {
+        "id": f"unit-{title}",
+        "date": day,
+        "sport_class": "cycling",
+        "title": title,
+        "note": None,
+        "mode": "zones",
+        "duration_min": None,
+        "status": status,
+        "load": {"total": 50.0, "minutes": 60},
+        **values,
+    }
+
+
+def goal(day: str, name: str, **values: Any) -> dict[str, Any]:
+    return {
+        "id": f"goal-{name}",
+        "date": day,
+        "sport_class": "cycling",
+        "name": name,
+        "description": None,
+        "url": None,
+        "distance_m": None,
+        "target_time_s": None,
+        **values,
+    }
+
+
+def plan(units: list | None = None, goals: list | None = None, today: str = "2026-12-27") -> dict[str, Any]:
+    return {"data": {"today": today, "units": units or [], "goals": goals or [], "zones_configured": True}}
+
+
 def error(code: str) -> dict[str, Any]:
     return {"error": {"code": code, "message": "erfunden", "details": {}}}
 
@@ -97,7 +130,11 @@ def mock_api(mocker: AiohttpClientMocker, access_json: dict | None = None, **sou
     """Alle Operationen belegen; eine Quelle als (Status, Antwort) überschreibt die Vorgabe."""
     mocker.clear_requests()
     mocker.get(f"{API}/access", json=access_json or access())
-    for path, key, default in (("/stats/dashboard", "statistics", dashboard()), ("/form", "form", form())):
+    for path, key, default in (
+        ("/stats/dashboard", "statistics", dashboard()),
+        ("/form", "form", form()),
+        ("/plan", "plan", plan()),
+    ):
         status, body = sources.get(key, (200, default))
         mocker.get(f"{API}{path}", status=status, json=body)
 
