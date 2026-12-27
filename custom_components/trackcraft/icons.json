@@ -1,0 +1,144 @@
+{
+  "entity": {
+    "sensor": {
+      "elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "activities_week": {
+        "default": "mdi:counter"
+      },
+      "activities_month": {
+        "default": "mdi:counter"
+      },
+      "activities_year": {
+        "default": "mdi:counter"
+      },
+      "cycling_elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "cycling_elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "cycling_elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "cycling_activities_week": {
+        "default": "mdi:counter"
+      },
+      "cycling_activities_month": {
+        "default": "mdi:counter"
+      },
+      "cycling_activities_year": {
+        "default": "mdi:counter"
+      },
+      "ebike_elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "ebike_elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "ebike_elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "ebike_activities_week": {
+        "default": "mdi:counter"
+      },
+      "ebike_activities_month": {
+        "default": "mdi:counter"
+      },
+      "ebike_activities_year": {
+        "default": "mdi:counter"
+      },
+      "running_elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "running_elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "running_elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "running_activities_week": {
+        "default": "mdi:counter"
+      },
+      "running_activities_month": {
+        "default": "mdi:counter"
+      },
+      "running_activities_year": {
+        "default": "mdi:counter"
+      },
+      "skiing_elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "skiing_elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "skiing_elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "skiing_activities_week": {
+        "default": "mdi:counter"
+      },
+      "skiing_activities_month": {
+        "default": "mdi:counter"
+      },
+      "skiing_activities_year": {
+        "default": "mdi:counter"
+      },
+      "swimming_elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "swimming_elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "swimming_elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "swimming_activities_week": {
+        "default": "mdi:counter"
+      },
+      "swimming_activities_month": {
+        "default": "mdi:counter"
+      },
+      "swimming_activities_year": {
+        "default": "mdi:counter"
+      },
+      "studio_elevation_gain_week": {
+        "default": "mdi:elevation-rise"
+      },
+      "studio_elevation_gain_month": {
+        "default": "mdi:elevation-rise"
+      },
+      "studio_elevation_gain_year": {
+        "default": "mdi:elevation-rise"
+      },
+      "studio_activities_week": {
+        "default": "mdi:counter"
+      },
+      "studio_activities_month": {
+        "default": "mdi:counter"
+      },
+      "studio_activities_year": {
+        "default": "mdi:counter"
+      },
+      "fitness": {
+        "default": "mdi:arm-flex"
+      },
+      "fatigue": {
+        "default": "mdi:battery-low"
+      },
+      "form": {
+        "default": "mdi:chart-bell-curve-cumulative"
+      },
+      "load_7d": {
+        "default": "mdi:weight-lifter"
+      }
+    }
+  }
+}

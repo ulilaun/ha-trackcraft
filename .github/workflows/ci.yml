@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (Home Assistant ${{ matrix.version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Das Testpaket bringt je Version ein festes Home Assistant mit; das älteste ist die Mindestversion aus hacs.json.
+        include:
+          - {version: "2026.3", package: "0.13.317"}
+          - {version: "2026.10", package: "0.13.375"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Testpaket installieren
+        run: pip install "pytest-homeassistant-custom-component==${{ matrix.package }}" -r requirements-test.txt
+      # Das Testpaket legt die Versionen einiger Bibliotheken nicht fest, Home Assistant schon.
+      - name: Bibliotheken auf den Stand von Home Assistant bringen
+        run: |
+          constraints=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'package_constraints.txt')")
+          grep -E '^habluetooth==' "$constraints" | xargs pip install
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  hassfest:
+    name: Prüfung von Home Assistant (hassfest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: Prüfung von HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration

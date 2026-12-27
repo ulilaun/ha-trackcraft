@@ -1,0 +1,177 @@
+"""Zugriff auf die REST-API von TrackCraft, nur lesend.
+
+Der Vertrag steht in docs/api/openapi.yaml von TrackCraft. Meldungen enthalten nie das Token.
+"""
+
+import asyncio
+import re
+import ssl
+from typing import Any
+
+import aiohttp
+from yarl import URL
+
+TIMEOUT = aiohttp.ClientTimeout(total=20)
+
+_PEM = re.compile(r"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", re.DOTALL)
+
+
+class TrackCraftError(Exception):
+    """Grundklasse; `key` ist der Schlüssel der Fehlermeldung im Einrichtungsdialog."""
+
+    key = "unknown"
+
+
+class CannotResolveError(TrackCraftError):
+    """Der Name lässt sich nicht auflösen."""
+
+    key = "cannot_resolve"
+
+
+class CannotConnectError(TrackCraftError):
+    """TrackCraft antwortet nicht."""
+
+    key = "cannot_connect"
+
+
+class CertificateError(TrackCraftError):
+    """Das Zertifikat gilt nicht für diese Adresse oder diese CA."""
+
+    key = "certificate"
+
+
+class InvalidTokenError(TrackCraftError):
+    """Token falsch oder Zugang widerrufen (401)."""
+
+    key = "invalid_auth"
+
+
+class HostNotAllowedError(TrackCraftError):
+    """Der Name steht nicht in `allowed_origins` (403 host_not_allowed)."""
+
+    key = "host_not_allowed"
+
+
+class AccessDeniedError(TrackCraftError):
+    """Der Bereich ist für den Zugang gesperrt (andere 403)."""
+
+
+class UnsupportedError(TrackCraftError):
+    """Unter der Adresse läuft kein TrackCraft ab 1.5."""
+
+    key = "unsupported"
+
+
+class InvalidUrlError(ValueError):
+    """Keine brauchbare https-Adresse."""
+
+
+class InvalidCertificateError(ValueError):
+    """Der eingefügte Text ist kein Zertifikat."""
+
+
+def normalize_url(text: str) -> str:
+    """Adresse auf `https://name[:port]` kürzen; das Token geht nie unverschlüsselt ins Netz."""
+    text = text.strip()
+    if "://" not in text:
+        text = f"https://{text}"
+    try:
+        url = URL(text)
+        if url.scheme != "https" or not url.host or url.user or url.password:
+            raise InvalidUrlError
+        return str(url.origin())
+    except ValueError as err:
+        raise InvalidUrlError from err
+
+
+def normalize_ca(text: str | None) -> str | None:
+    """Zertifikate aus dem Text holen, auch wenn beim Einfügen die Zeilenumbrüche verloren gingen."""
+    if not text or not text.strip():
+        return None
+    blocks = _PEM.findall(text)
+    if not blocks:
+        raise InvalidCertificateError
+    pem = ""
+    for block in blocks:
+        body = "".join(block.split())
+        lines = "\n".join(body[i : i + 64] for i in range(0, len(body), 64))
+        pem += f"-----BEGIN CERTIFICATE-----\n{lines}\n-----END CERTIFICATE-----\n"
+    return pem
+
+
+def create_ssl_context(ca: str) -> ssl.SSLContext:
+    """TLS nur mit der angegebenen CA; Name und Kette werden immer geprüft."""
+    try:
+        return ssl.create_default_context(cadata=ca)
+    except (ssl.SSLError, ValueError) as err:
+        raise InvalidCertificateError from err
+
+
+class TrackCraftClient:
+    """Liest einzelne Operationen mit dem Token eines Zugangs."""
+
+    def __init__(self, session: aiohttp.ClientSession, url: str, token: str, context: ssl.SSLContext) -> None:
+        """`url` ist eine Adresse aus `normalize_url`."""
+        self._session = session
+        self._base = f"{url}/api/v1"
+        self._token = token
+        self._ssl = context
+
+    async def access(self) -> dict[str, Any]:
+        """Der eigene Zugang: Bereiche, Module, Zeitzone."""
+        data = await self._get("/access")
+        if not isinstance(data.get("id"), str) or not isinstance(data.get("usable_areas"), list):
+            raise UnsupportedError("GET /access: unexpected response")
+        return data
+
+    async def dashboard(self) -> dict[str, Any]:
+        """Woche, Monat und Jahr."""
+        return await self._get("/stats/dashboard")
+
+    async def form(self) -> dict[str, Any]:
+        """Fitness, Ermüdung und Form heute."""
+        return await self._get("/form?forecast_days=0")
+
+    async def _get(self, path: str) -> dict[str, Any]:
+        operation = f"GET {path.partition('?')[0]}"
+        try:
+            # Keine Weiterleitungen: Das Token geht nur an die eingerichtete Adresse.
+            async with self._session.get(
+                f"{self._base}{path}",
+                headers={"Authorization": f"Bearer {self._token}"},
+                ssl=self._ssl,
+                timeout=TIMEOUT,
+                allow_redirects=False,
+            ) as response:
+                status = response.status
+                body = await _json(response)
+        except aiohttp.ClientConnectorDNSError as err:
+            raise CannotResolveError(f"{operation}: name cannot be resolved") from err
+        except (aiohttp.ClientSSLError, ssl.SSLError) as err:
+            raise CertificateError(f"{operation}: certificate check failed") from err
+        except (aiohttp.ClientError, TimeoutError, asyncio.IncompleteReadError, OSError) as err:
+            raise CannotConnectError(f"{operation}: {type(err).__name__}") from err
+
+        if status == 200 and isinstance(body.get("data"), dict):
+            return body["data"]
+        error = body.get("error")
+        code = error.get("code") if isinstance(error, dict) else None
+        message = f"{operation}: {status} {code or ''}".rstrip()
+        if status == 401:
+            raise InvalidTokenError(message)
+        if status == 403 and code == "host_not_allowed":
+            raise HostNotAllowedError(message)
+        if status == 403 and code:
+            raise AccessDeniedError(message)
+        if status >= 500:
+            raise CannotConnectError(message)
+        raise UnsupportedError(message)
+
+
+async def _json(response: aiohttp.ClientResponse) -> dict[str, Any]:
+    """Antwort als Objekt; leer, wenn es kein JSON-Objekt ist."""
+    try:
+        body = await response.json(content_type=None)
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}

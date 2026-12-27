@@ -1,0 +1,131 @@
+"""Erfundene Antworten von TrackCraft; Aufbau wie in dessen docs/api/openapi.yaml."""
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from homeassistant.const import CONF_TOKEN, CONF_URL
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+
+from custom_components.trackcraft.const import DOMAIN
+
+URL = "https://trackcraft.home.arpa"
+API = f"{URL}/api/v1"
+TOKEN = "tc_erfundenes_token"
+ACCESS_ID = "11111111-1111-4111-8111-111111111111"
+SPORTS = ("cycling", "ebike", "running", "skiing", "swimming", "studio", "unknown", "all")
+
+
+@pytest.fixture(autouse=True)
+def _custom_integrations(enable_custom_integrations: None) -> None:
+    """Home Assistant lädt custom_components/ in Tests nur auf Wunsch."""
+
+
+def access(areas: tuple[str, ...] = ("statistics", "form"), **changes: Any) -> dict[str, Any]:
+    return {
+        "data": {
+            "id": ACCESS_ID,
+            "name": "Home Assistant",
+            "areas": list(areas),
+            "usable_areas": list(areas),
+            "heart_rate": False,
+            "plan_write": False,
+            "modules": {"health": True, "form": True, "plan": True},
+            "timezone": "Europe/Berlin",
+            **changes,
+        }
+    }
+
+
+def summary(sport: str, **values: Any) -> dict[str, Any]:
+    return {
+        "period": "x",
+        "sport_class": sport,
+        "count": 0,
+        "distance_m": 0.0,
+        "total_time_ms": 0,
+        "moving_time_ms": 0,
+        "elevation_gain_m": 0.0,
+        "activities_without_distance": 0,
+        "activities_without_elevation": 0,
+        **values,
+    }
+
+
+def block(start: str, **by_sport: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "period": "x",
+        "from": start,
+        "to": start,
+        "summaries": [summary(s, **by_sport.get(s, {})) for s in SPORTS],
+        "by_day": [],
+    }
+
+
+def dashboard() -> dict[str, Any]:
+    ride = {"count": 2, "distance_m": 45300.0, "moving_time_ms": 5_400_000, "elevation_gain_m": 512.4}
+    gym = {"count": 1, "moving_time_ms": 1_800_000, "activities_without_distance": 1, "activities_without_elevation": 1}
+    both = {**ride, "count": 3, "moving_time_ms": 7_200_000}
+    return {
+        "data": {
+            "week": block("2026-12-21"),
+            "month": block("2026-12-01", cycling=ride, studio=gym, all=both),
+            "year": block("2026-01-01", cycling=ride, studio=gym, all=both),
+        }
+    }
+
+
+def form(first_date: str | None = "2026-01-02") -> dict[str, Any]:
+    return {
+        "data": {
+            "first_date": first_date,
+            "current": {"fitness": 41.2, "fatigue": 55.0, "form": -13.8, "load_7d": 380.0},
+        }
+    }
+
+
+def error(code: str) -> dict[str, Any]:
+    return {"error": {"code": code, "message": "erfunden", "details": {}}}
+
+
+def mock_api(mocker: AiohttpClientMocker, access_json: dict | None = None, **sources: Any) -> None:
+    """Alle Operationen belegen; eine Quelle als (Status, Antwort) überschreibt die Vorgabe."""
+    mocker.clear_requests()
+    mocker.get(f"{API}/access", json=access_json or access())
+    for path, key, default in (("/stats/dashboard", "statistics", dashboard()), ("/form", "form", form())):
+        status, body = sources.get(key, (200, default))
+        mocker.get(f"{API}{path}", status=status, json=body)
+
+
+@pytest.fixture
+def entry(hass: HomeAssistant) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="TrackCraft", unique_id=ACCESS_ID, data={CONF_URL: URL, CONF_TOKEN: TOKEN}
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+@pytest.fixture(scope="session")
+def ca_pem() -> str:
+    """Eine eben erzeugte CA; Zertifikate liegen nie im Repository."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Test CA")])
+    now = datetime.now(UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(1)
+        .not_valid_before(now - timedelta(days=1))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    return cert.public_bytes(serialization.Encoding.PEM).decode()
