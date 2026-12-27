@@ -152,6 +152,27 @@
       },
       "next_goal": {
         "default": "mdi:flag-checkered"
+      },
+      "body_fat": {
+        "default": "mdi:percent"
+      },
+      "body_water": {
+        "default": "mdi:water-percent"
+      },
+      "muscle_mass": {
+        "default": "mdi:arm-flex"
+      },
+      "bone_mass": {
+        "default": "mdi:bone"
+      },
+      "bmi": {
+        "default": "mdi:human"
+      },
+      "last_activity": {
+        "default": "mdi:run"
+      },
+      "last_activity_sport": {
+        "default": "mdi:bike"
       }
     }
   }

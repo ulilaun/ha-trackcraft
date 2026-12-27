@@ -15,7 +15,7 @@ from custom_components.trackcraft.const import DOMAIN
 from custom_components.trackcraft.diagnostics import async_get_config_entry_diagnostics
 from custom_components.trackcraft.sensor import SENSORS
 
-from .conftest import API, TOKEN, URL, access, error, form, mock_api
+from .conftest import API, TOKEN, URL, access, error, form, measurement, mock_api
 
 
 async def setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -55,7 +55,7 @@ async def test_sports_are_disabled_at_first(
     mock_api(aioclient_mock)
     await setup(hass, entry)
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entities) == sum(1 for d in SENSORS if d.area != "plan") == 7 * 4 * 3 + 4
+    assert len(entities) == sum(1 for d in SENSORS if d.area in ("statistics", "form")) == 7 * 4 * 3 + 4
     assert sum(1 for e in entities if not e.disabled) == 4 * 3 + 4
 
 
@@ -149,12 +149,13 @@ async def test_start_without_trackcraft_and_unload(
 async def test_diagnostics_hold_nothing_private(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entry: MockConfigEntry
 ) -> None:
-    mock_api(aioclient_mock)
+    health = {"data": [measurement("2026-12-26", 79_930)]}
+    mock_api(aioclient_mock, access(("statistics", "form", "health")), health=(200, health))
     await setup(hass, entry)
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["sources_loaded"] == ["form", "statistics"]
+    assert diagnostics["sources_loaded"] == ["form", "health", "statistics"]
     text = json.dumps(diagnostics)
-    for private in (TOKEN, URL, "45300", "41.2", "Home Assistant"):
+    for private in (TOKEN, URL, "45300", "41.2", "79930", "Home Assistant"):
         assert private not in text
 
 

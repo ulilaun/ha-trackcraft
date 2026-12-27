@@ -360,6 +360,50 @@
       },
       "days_to_goal": {
         "name": "Days until goal"
+      },
+      "weight": {
+        "name": "Weight"
+      },
+      "body_fat": {
+        "name": "Body fat"
+      },
+      "body_water": {
+        "name": "Body water"
+      },
+      "muscle_mass": {
+        "name": "Muscle mass"
+      },
+      "bone_mass": {
+        "name": "Bone mass"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "last_measurement": {
+        "name": "Last measurement"
+      },
+      "last_activity": {
+        "name": "Last activity"
+      },
+      "last_activity_sport": {
+        "name": "Last activity sport",
+        "state": {
+          "cycling": "Cycling",
+          "ebike": "E-bike",
+          "running": "Running",
+          "skiing": "Skiing",
+          "swimming": "Swimming",
+          "studio": "Gym"
+        }
+      },
+      "last_activity_start": {
+        "name": "Last activity start"
+      },
+      "last_activity_distance": {
+        "name": "Last activity distance"
+      },
+      "last_activity_moving_time": {
+        "name": "Last activity moving time"
       }
     }
   },

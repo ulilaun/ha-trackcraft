@@ -54,7 +54,7 @@ class TrackCraftEntity(CoordinatorEntity[TrackCraftCoordinator]):
         )
 
     @property
-    def _source(self) -> dict[str, Any] | None:
+    def _source(self) -> Any | None:
         return self.coordinator.data.sources.get(self._area)
 
     @property

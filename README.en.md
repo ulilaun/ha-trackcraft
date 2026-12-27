@@ -5,9 +5,8 @@
 Brings values from [TrackCraft](https://github.com/ulilaun/trackcraft) into Home Assistant. The integration only reads
 and talks directly to your TrackCraft at home, without any cloud.
 
-> **Not finished yet.** Training volume, form and the training plan work. Health values and the latest activity
-> will follow, see the [requirements (German)](docs/anforderungen.md#10-reihenfolge). Until then, use the
-> [sensors from a YAML file](https://github.com/ulilaun/trackcraft/blob/main/docs/anleitungen/home-assistant.en.md).
+> **Before the first release.** All planned values work, but there is no numbered version yet. The
+> [requirements (German)](docs/anforderungen.md) list what may follow later.
 
 ## What you get
 
@@ -18,6 +17,8 @@ and talks directly to your TrackCraft at home, without any cloud.
 | Form | Fitness, fatigue, form, load of the last 7 days |
 | Plan | Calendars **Training plan** and **Goals** |
 | Plan | Next session with date and duration, next goal with date and days left |
+| Health | Weight, body fat, body water, muscle and bone mass, BMI, time of the last measurement |
+| Activities | Last activity with sport, start, distance and moving time |
 
 The areas you grant to the access in TrackCraft decide which entities appear. If you grant another area later, its
 entities are added automatically.
@@ -27,6 +28,14 @@ entities are added automatically.
 Sessions are all-day events. Completed ones are marked with ✓, skipped ones are left out. The calendar **Training plan**
 is "on" as long as a session is still open today. Use it for a reminder in the morning that stays quiet once you have
 trained. You still plan in TrackCraft; the calendar is read-only.
+
+### Health values
+
+They only appear if you grant the area **Health** to the access. Each sensor shows the value from the latest measurement
+that contains it. Home Assistant does not take over earlier measurements; its history starts when you set this up.
+
+If your voice assistant uses a cloud model, the values you expose to it go to its provider. Better not expose health
+values in that case.
 
 ## Requirements
 
@@ -43,8 +52,8 @@ trained. You still plan in TrackCraft; the calendar is read-only.
 
 ## Set up
 
-1. In TrackCraft, create a separate access for Home Assistant under **Settings → Access tokens**, grant **Statistics**,
-   **Form** and **Plan**, and copy the token. "May plan" can stay off.
+1. In TrackCraft, create a separate access for Home Assistant under **Settings → Access tokens**, grant the areas
+   you want from the table above, and copy the token. "May plan" can stay off.
 2. In Home Assistant, go to **Settings → Devices & services → Add integration** and choose **TrackCraft**.
 3. Enter the address and the token. If TrackCraft issued its own certificate, also paste the content of the file
    `TrackCraft-CA.crt`. It is the file you installed on your phone.
