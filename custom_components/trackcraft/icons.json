@@ -1,5 +1,13 @@
 {
   "entity": {
+    "calendar": {
+      "plan": {
+        "default": "mdi:calendar-clock"
+      },
+      "goals": {
+        "default": "mdi:flag-checkered"
+      }
+    },
     "sensor": {
       "elevation_gain_week": {
         "default": "mdi:elevation-rise"
@@ -138,6 +146,12 @@
       },
       "load_7d": {
         "default": "mdi:weight-lifter"
+      },
+      "next_unit": {
+        "default": "mdi:run-fast"
+      },
+      "next_goal": {
+        "default": "mdi:flag-checkered"
       }
     }
   }

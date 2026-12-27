@@ -55,7 +55,7 @@ async def test_sports_are_disabled_at_first(
     mock_api(aioclient_mock)
     await setup(hass, entry)
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entities) == len(SENSORS) == 7 * 4 * 3 + 4
+    assert len(entities) == sum(1 for d in SENSORS if d.area != "plan") == 7 * 4 * 3 + 4
     assert sum(1 for e in entities if not e.disabled) == 4 * 3 + 4
 
 
@@ -168,4 +168,4 @@ def test_translations_are_complete() -> None:
         return {k for name, child in node.items() for k in keys(child, f"{path}.{name}")}
 
     assert keys(de) == keys(en)
-    assert set(de["entity"]["sensor"]) == {d.translation_key for d in SENSORS}
+    assert set(de["entity"]["sensor"]) == {d.key for d in SENSORS}

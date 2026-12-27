@@ -1,6 +1,6 @@
 # Anforderungen
 
-Stand 27.12.2026. Schritt 1 (siehe [Reihenfolge](#10-reihenfolge)) ist gebaut. Ausgangspunkt ist [ulilaun/trackcraft#151](https://github.com/ulilaun/trackcraft/issues/151).
+Stand 27.12.2026. Die Schritte 1 und 2 (siehe [Reihenfolge](#10-reihenfolge)) sind gebaut. Ausgangspunkt ist [ulilaun/trackcraft#151](https://github.com/ulilaun/trackcraft/issues/151).
 „Muss“ gehört in die erste Fassung, „Später“ ausdrücklich nicht.
 
 ## 1. Ziel
@@ -36,7 +36,7 @@ Entitäten. Kommt ein Bereich dazu, erscheinen sie ohne neue Einrichtung; fällt
 | E2 | Statistik | dieselben Werte je Sportart; angelegt, aber von Haus aus deaktiviert | `GET /stats/dashboard` | Muss |
 | E3 | Form | Fitness, Ermüdung, Form, Belastung der letzten 7 Tage | `GET /form` | Muss |
 | E4 | Plan | Kalender mit den geplanten Einheiten als ganztägigen Terminen; Ziele als eigener Kalender | `GET /plan` | Muss |
-| E5 | Plan | nächste Einheit (Titel, Datum, Dauer), nächstes Ziel und Tage bis dahin | `GET /plan` | Muss |
+| E5 | Plan | nächste offene Einheit (Titel, Datum, Dauer), nächstes Ziel (Name, Datum) und Tage bis dahin | `GET /plan` | Muss |
 | E6 | Gesundheit | Gewicht, Körperfett, Körperwasser, Muskel- und Knochenmasse, BMI, Zeitpunkt der letzten Messung | `GET /body-measurements` | Muss |
 | E7 | Aktivitäten | letzte Aktivität: Titel, Sportart, Beginn, Distanz, Dauer | `GET /activities?limit=1` | Muss |
 | E8 | Aktivitäten | erledigte Aktivitäten als eigener Kalender | `GET /activities` | Später |
@@ -65,7 +65,7 @@ Herzfrequenz. Die erste Fassung braucht ihn nicht.
 
 | Nr. | Anforderung | Stufe |
 | :--- | :--- | :--- |
-| B1 | Abfrage alle 15 Minuten, einstellbar ab 5 Minuten. Jede Quelle wird je Runde höchstens einmal abgefragt, nicht je Sensor. | Muss |
+| B1 | Abfrage alle 15 Minuten, einstellbar ab 5 Minuten. Jede Quelle wird je Runde höchstens einmal abgefragt, nicht je Sensor. Zeigt jemand einen Kalenderzeitraum an, wird er zusätzlich frisch gelesen. | Muss |
 | B2 | Ist TrackCraft nicht erreichbar, sind die Entitäten nicht verfügbar; das Protokoll bekommt dazu eine Meldung, keine je Runde. | Muss |
 | B3 | Fällt eine Quelle aus oder ist ihr Bereich gesperrt, laufen die anderen weiter. | Muss |
 | B4 | Aktion „Jetzt aktualisieren“ für Automationen, etwa nach dem Garmin-Abruf. | Später |
@@ -106,13 +106,13 @@ Entschieden am 27.12.2026:
 | O1 | Wie kommt die CA in die Einrichtung? | Inhalt der `.crt` einfügen; geht auf jeder Installationsart |
 | O2 | Mindestversion von Home Assistant | 2026.3, wegen der Symbole |
 | O3 | Kennzahlen je Sportart (E2) | alle anlegen, aber deaktiviert |
-| O4 | Bleiben erledigte Einheiten im Kalender? | ja, im Titel gekennzeichnet |
+| O4 | Bleiben erledigte Einheiten im Kalender? | ja, im Titel mit ✓ gekennzeichnet; ausgelassene fehlen. Der Kalenderzustand richtet sich nach offenen Einheiten |
 | O5 | Termine im Kalender anlegen und verschieben? | erst nach der lesenden Fassung |
 | O6 | Lizenz | AGPL-3.0-or-later wie TrackCraft |
 
 ## 10. Reihenfolge
 
 1. Verbindung und Einrichtung (V1–V7), Statistik, Form und Diagnosedaten. **Gebaut.**
-2. Plan mit Kalender.
+2. Plan mit Kalendern und Sensoren. **Gebaut.**
 3. Gesundheit und letzte Aktivität.
 4. Anleitung, HACS und erste Veröffentlichung.

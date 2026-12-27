@@ -6,12 +6,15 @@ Der Vertrag steht in docs/api/openapi.yaml von TrackCraft. Meldungen enthalten n
 import asyncio
 import re
 import ssl
+from datetime import date, timedelta
 from typing import Any
 
 import aiohttp
 from yarl import URL
 
 TIMEOUT = aiohttp.ClientTimeout(total=20)
+# Größte Spanne von `GET /plan`
+PLAN_DAYS = timedelta(days=400)
 
 _PEM = re.compile(r"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", re.DOTALL)
 
@@ -131,6 +134,19 @@ class TrackCraftClient:
     async def form(self) -> dict[str, Any]:
         """Fitness, Ermüdung und Form heute."""
         return await self._get("/form?forecast_days=0")
+
+    async def plan(self, first: date, last: date) -> dict[str, Any]:
+        """Einheiten von `first` bis `last` (höchstens `PLAN_DAYS`) und alle Ziele."""
+        return await self._get(f"/plan?from={first}&to={last}")
+
+    async def units(self, first: date, last: date) -> list[dict[str, Any]]:
+        """Einheiten eines beliebig langen Zeitraums."""
+        units: list[dict[str, Any]] = []
+        while first <= last:
+            until = min(last, first + PLAN_DAYS)
+            units += (await self.plan(first, until))["units"]
+            first = until + timedelta(days=1)
+        return units
 
     async def _get(self, path: str) -> dict[str, Any]:
         operation = f"GET {path.partition('?')[0]}"

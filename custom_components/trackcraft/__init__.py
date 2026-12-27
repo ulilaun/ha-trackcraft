@@ -9,7 +9,7 @@ from .client import async_create_client
 from .const import CONF_CA
 from .coordinator import TrackCraftConfigEntry, TrackCraftCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: TrackCraftConfigEntry) -> bool:

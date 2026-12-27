@@ -70,6 +70,14 @@
     }
   },
   "entity": {
+    "calendar": {
+      "plan": {
+        "name": "Training plan"
+      },
+      "goals": {
+        "name": "Goals"
+      }
+    },
     "sensor": {
       "distance_week": {
         "name": "Distance this week"
@@ -334,7 +342,30 @@
       },
       "load_7d": {
         "name": "Load 7 days"
+      },
+      "next_unit": {
+        "name": "Next session"
+      },
+      "next_unit_date": {
+        "name": "Next session on"
+      },
+      "next_unit_duration": {
+        "name": "Next session duration"
+      },
+      "next_goal": {
+        "name": "Next goal"
+      },
+      "next_goal_date": {
+        "name": "Next goal on"
+      },
+      "days_to_goal": {
+        "name": "Days until goal"
       }
+    }
+  },
+  "exceptions": {
+    "plan_unavailable": {
+      "message": "TrackCraft does not provide the training plan at the moment."
     }
   }
 }

@@ -2,7 +2,7 @@
 
 import asyncio
 from dataclasses import dataclass, field
-from datetime import tzinfo
+from datetime import timedelta, tzinfo
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -46,25 +46,32 @@ class TrackCraftCoordinator(DataUpdateCoordinator[TrackCraftData]):
             update_interval=interval(entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)),
         )
         # Bereich → Abruf; Bereiche ohne Eintrag nutzt die Integration noch nicht.
-        self._sources = {"statistics": client.dashboard, "form": client.form}
-        self._client = client
+        self._sources = {"statistics": client.dashboard, "form": client.form, "plan": self._plan}
+        self._timezone: tzinfo = dt_util.UTC
+        self.client = client
         self._failed: set[str] = set()
 
     async def _async_update_data(self) -> TrackCraftData:
         try:
-            access = await self._client.access()
+            access = await self.client.access()
         except InvalidTokenError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except TrackCraftError as err:
             raise UpdateFailed(str(err)) from err
 
         timezone = await dt_util.async_get_time_zone(access.get("timezone") or "UTC")
-        data = TrackCraftData(access, timezone or dt_util.UTC)
+        self._timezone = timezone or dt_util.UTC
+        data = TrackCraftData(access, self._timezone)
         wanted = [area for area in self._sources if area in data.areas]
         self._failed &= set(wanted)
         results = await asyncio.gather(*(self._fetch(area) for area in wanted))
         data.sources = {area: value for area, value in zip(wanted, results, strict=True) if value is not None}
         return data
+
+    async def _plan(self) -> dict[str, Any]:
+        """Ein Jahr voraus für die nächste Einheit; der Tag davor deckt den Tageswechsel ab."""
+        today = dt_util.now(self._timezone).date()
+        return await self.client.plan(today - timedelta(days=1), today + timedelta(days=366))
 
     async def _fetch(self, area: str) -> dict[str, Any] | None:
         """Eine Quelle; ihr Ausfall lässt die anderen weiterlaufen und steht einmal im Protokoll."""

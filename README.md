@@ -5,20 +5,28 @@
 Bringt Werte aus [TrackCraft](https://github.com/ulilaun/trackcraft) nach Home Assistant. Die Integration liest nur und
 spricht direkt mit deinem TrackCraft im Heimnetz, ohne Cloud.
 
-> **Noch nicht fertig.** Trainingsumfang und Form gehen. Trainingsplan mit Kalender, Gesundheitswerte und die letzte
-> Aktivität folgen, siehe [Anforderungen](docs/anforderungen.md#10-reihenfolge). Bis dahin gibt es dafür die
+> **Noch nicht fertig.** Trainingsumfang, Form und Trainingsplan gehen. Gesundheitswerte und die letzte Aktivität
+> folgen, siehe [Anforderungen](docs/anforderungen.md#10-reihenfolge). Bis dahin gibt es dafür die
 > [Sensoren aus einer YAML-Datei](https://github.com/ulilaun/trackcraft/blob/main/docs/anleitungen/home-assistant.md).
 
 ## Was es gibt
 
-| Bereich im Zugang | Sensoren |
+| Bereich im Zugang | Entitäten |
 | :--- | :--- |
 | Statistik | Distanz, Bewegungszeit, Höhenmeter und Anzahl der Aktivitäten, je für Woche, Monat und Jahr |
 | Statistik | dieselben Werte je Sportart; zuerst deaktiviert, einzeln einschaltbar |
 | Form | Fitness, Ermüdung, Form, Belastung der letzten 7 Tage |
+| Plan | Kalender **Trainingsplan** und **Ziele** |
+| Plan | nächste Einheit mit Datum und Dauer, nächstes Ziel mit Datum und Tagen bis dahin |
 
-Welche Sensoren erscheinen, bestimmst du in TrackCraft über die Bereiche des Zugangs. Gibst du später einen Bereich
-frei, kommen seine Sensoren von selbst dazu.
+Welche Entitäten erscheinen, bestimmst du in TrackCraft über die Bereiche des Zugangs. Gibst du später einen Bereich
+frei, kommen seine Entitäten von selbst dazu.
+
+### Trainingsplan im Kalender
+
+Einheiten stehen als ganztägige Termine im Kalender. Erledigte sind mit ✓ gekennzeichnet, ausgelassene fehlen. Der
+Kalender **Trainingsplan** ist „an“, solange heute eine Einheit offen ist. Damit kannst du dich morgens erinnern lassen,
+und nach dem Training ist Ruhe. Geplant wird weiterhin in TrackCraft, der Kalender ist nur zum Lesen.
 
 ## Voraussetzungen
 
@@ -35,8 +43,8 @@ frei, kommen seine Sensoren von selbst dazu.
 
 ## Einrichten
 
-1. In TrackCraft unter **Einstellungen → Zugänge** einen eigenen Zugang für Home Assistant anlegen, **Statistik** und
-   **Form** freigeben und das Token kopieren. „Darf planen“ kann aus bleiben.
+1. In TrackCraft unter **Einstellungen → Zugänge** einen eigenen Zugang für Home Assistant anlegen, **Statistik**,
+   **Form** und **Plan** freigeben und das Token kopieren. „Darf planen“ kann aus bleiben.
 2. In Home Assistant unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **TrackCraft** wählen.
 3. Adresse und Token eintragen. Hat TrackCraft sein Zertifikat selbst ausgestellt, auch den Inhalt der Datei
    `TrackCraft-CA.crt` einfügen. Das ist die Datei, die du auf dem Handy installiert hast.

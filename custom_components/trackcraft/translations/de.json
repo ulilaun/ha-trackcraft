@@ -70,6 +70,14 @@
     }
   },
   "entity": {
+    "calendar": {
+      "plan": {
+        "name": "Trainingsplan"
+      },
+      "goals": {
+        "name": "Ziele"
+      }
+    },
     "sensor": {
       "distance_week": {
         "name": "Distanz diese Woche"
@@ -334,7 +342,30 @@
       },
       "load_7d": {
         "name": "Belastung 7 Tage"
+      },
+      "next_unit": {
+        "name": "Nächste Einheit"
+      },
+      "next_unit_date": {
+        "name": "Nächste Einheit am"
+      },
+      "next_unit_duration": {
+        "name": "Nächste Einheit Dauer"
+      },
+      "next_goal": {
+        "name": "Nächstes Ziel"
+      },
+      "next_goal_date": {
+        "name": "Nächstes Ziel am"
+      },
+      "days_to_goal": {
+        "name": "Tage bis zum Ziel"
       }
+    }
+  },
+  "exceptions": {
+    "plan_unavailable": {
+      "message": "TrackCraft liefert den Trainingsplan gerade nicht."
     }
   }
 }
