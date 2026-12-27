@@ -1,0 +1,340 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit TrackCraft verbinden",
+        "description": "Lege in TrackCraft unter Einstellungen → Zugänge einen eigenen Zugang für Home Assistant an und gib die Bereiche frei, die hier erscheinen sollen. „Darf planen“ kann aus bleiben.",
+        "data": {
+          "url": "Adresse",
+          "token": "Token",
+          "ca_certificate": "CA-Zertifikat"
+        },
+        "data_description": {
+          "url": "Wie im Browser, z. B. https://trackcraft.home.arpa. Keine IP-Adresse.",
+          "token": "TrackCraft zeigt es beim Anlegen des Zugangs einmal an.",
+          "ca_certificate": "Inhalt der Datei TrackCraft-CA.crt, mit den Zeilen BEGIN und END. Leer lassen, wenn das Zertifikat von einer öffentlichen Stelle kommt."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Token nötig",
+        "description": "TrackCraft nimmt das Token nicht mehr an, vermutlich wurde der Zugang widerrufen. Lege einen neuen an; die Entitäten bleiben erhalten.",
+        "data": {
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "Token des neuen Zugangs."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "url": "Adresse",
+          "token": "Token",
+          "ca_certificate": "CA-Zertifikat"
+        },
+        "data_description": {
+          "url": "Wie im Browser, z. B. https://trackcraft.home.arpa. Keine IP-Adresse.",
+          "token": "Leer lassen, um das bisherige zu behalten.",
+          "ca_certificate": "Inhalt der Datei TrackCraft-CA.crt, mit den Zeilen BEGIN und END. Leer lassen, wenn das Zertifikat von einer öffentlichen Stelle kommt."
+        }
+      }
+    },
+    "error": {
+      "cannot_resolve": "Home Assistant kann den Namen nicht auflösen. Er muss im DNS des Heimnetzes stehen.",
+      "cannot_connect": "Unter dieser Adresse antwortet nichts. Läuft TrackCraft, und stimmt der Port?",
+      "certificate": "Das Zertifikat passt nicht zur Adresse oder zur angegebenen CA. Bei einer eigenen CA den Inhalt von TrackCraft-CA.crt einfügen.",
+      "invalid_auth": "TrackCraft nimmt das Token nicht an. Ist es vollständig kopiert, und gibt es den Zugang noch?",
+      "host_not_allowed": "TrackCraft kennt diesen Namen nicht. Er muss in allowed_origins der Konfiguration stehen.",
+      "unsupported": "Hier antwortet kein TrackCraft ab Version 1.5.",
+      "invalid_url": "Bitte eine Adresse mit https:// angeben.",
+      "invalid_certificate": "Das ist kein lesbares Zertifikat. Es beginnt mit -----BEGIN CERTIFICATE-----.",
+      "unknown": "Unerwarteter Fehler, Einzelheiten stehen im Protokoll."
+    },
+    "abort": {
+      "already_configured": "Dieser Zugang ist schon eingerichtet.",
+      "reauth_successful": "Das neue Token gilt.",
+      "reconfigure_successful": "Die Verbindung ist geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrage",
+        "data": {
+          "interval_minutes": "Abstand"
+        },
+        "data_description": {
+          "interval_minutes": "So oft fragt Home Assistant TrackCraft ab. Der kleinste Abstand sind 5 Minuten."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_week": {
+        "name": "Distanz diese Woche"
+      },
+      "distance_month": {
+        "name": "Distanz diesen Monat"
+      },
+      "distance_year": {
+        "name": "Distanz dieses Jahr"
+      },
+      "moving_time_week": {
+        "name": "Bewegungszeit diese Woche"
+      },
+      "moving_time_month": {
+        "name": "Bewegungszeit diesen Monat"
+      },
+      "moving_time_year": {
+        "name": "Bewegungszeit dieses Jahr"
+      },
+      "elevation_gain_week": {
+        "name": "Höhenmeter diese Woche"
+      },
+      "elevation_gain_month": {
+        "name": "Höhenmeter diesen Monat"
+      },
+      "elevation_gain_year": {
+        "name": "Höhenmeter dieses Jahr"
+      },
+      "activities_week": {
+        "name": "Aktivitäten diese Woche"
+      },
+      "activities_month": {
+        "name": "Aktivitäten diesen Monat"
+      },
+      "activities_year": {
+        "name": "Aktivitäten dieses Jahr"
+      },
+      "cycling_distance_week": {
+        "name": "Radfahren: Distanz diese Woche"
+      },
+      "cycling_distance_month": {
+        "name": "Radfahren: Distanz diesen Monat"
+      },
+      "cycling_distance_year": {
+        "name": "Radfahren: Distanz dieses Jahr"
+      },
+      "cycling_moving_time_week": {
+        "name": "Radfahren: Bewegungszeit diese Woche"
+      },
+      "cycling_moving_time_month": {
+        "name": "Radfahren: Bewegungszeit diesen Monat"
+      },
+      "cycling_moving_time_year": {
+        "name": "Radfahren: Bewegungszeit dieses Jahr"
+      },
+      "cycling_elevation_gain_week": {
+        "name": "Radfahren: Höhenmeter diese Woche"
+      },
+      "cycling_elevation_gain_month": {
+        "name": "Radfahren: Höhenmeter diesen Monat"
+      },
+      "cycling_elevation_gain_year": {
+        "name": "Radfahren: Höhenmeter dieses Jahr"
+      },
+      "cycling_activities_week": {
+        "name": "Radfahren: Aktivitäten diese Woche"
+      },
+      "cycling_activities_month": {
+        "name": "Radfahren: Aktivitäten diesen Monat"
+      },
+      "cycling_activities_year": {
+        "name": "Radfahren: Aktivitäten dieses Jahr"
+      },
+      "ebike_distance_week": {
+        "name": "E-Bike: Distanz diese Woche"
+      },
+      "ebike_distance_month": {
+        "name": "E-Bike: Distanz diesen Monat"
+      },
+      "ebike_distance_year": {
+        "name": "E-Bike: Distanz dieses Jahr"
+      },
+      "ebike_moving_time_week": {
+        "name": "E-Bike: Bewegungszeit diese Woche"
+      },
+      "ebike_moving_time_month": {
+        "name": "E-Bike: Bewegungszeit diesen Monat"
+      },
+      "ebike_moving_time_year": {
+        "name": "E-Bike: Bewegungszeit dieses Jahr"
+      },
+      "ebike_elevation_gain_week": {
+        "name": "E-Bike: Höhenmeter diese Woche"
+      },
+      "ebike_elevation_gain_month": {
+        "name": "E-Bike: Höhenmeter diesen Monat"
+      },
+      "ebike_elevation_gain_year": {
+        "name": "E-Bike: Höhenmeter dieses Jahr"
+      },
+      "ebike_activities_week": {
+        "name": "E-Bike: Aktivitäten diese Woche"
+      },
+      "ebike_activities_month": {
+        "name": "E-Bike: Aktivitäten diesen Monat"
+      },
+      "ebike_activities_year": {
+        "name": "E-Bike: Aktivitäten dieses Jahr"
+      },
+      "running_distance_week": {
+        "name": "Laufen: Distanz diese Woche"
+      },
+      "running_distance_month": {
+        "name": "Laufen: Distanz diesen Monat"
+      },
+      "running_distance_year": {
+        "name": "Laufen: Distanz dieses Jahr"
+      },
+      "running_moving_time_week": {
+        "name": "Laufen: Bewegungszeit diese Woche"
+      },
+      "running_moving_time_month": {
+        "name": "Laufen: Bewegungszeit diesen Monat"
+      },
+      "running_moving_time_year": {
+        "name": "Laufen: Bewegungszeit dieses Jahr"
+      },
+      "running_elevation_gain_week": {
+        "name": "Laufen: Höhenmeter diese Woche"
+      },
+      "running_elevation_gain_month": {
+        "name": "Laufen: Höhenmeter diesen Monat"
+      },
+      "running_elevation_gain_year": {
+        "name": "Laufen: Höhenmeter dieses Jahr"
+      },
+      "running_activities_week": {
+        "name": "Laufen: Aktivitäten diese Woche"
+      },
+      "running_activities_month": {
+        "name": "Laufen: Aktivitäten diesen Monat"
+      },
+      "running_activities_year": {
+        "name": "Laufen: Aktivitäten dieses Jahr"
+      },
+      "skiing_distance_week": {
+        "name": "Skifahren: Distanz diese Woche"
+      },
+      "skiing_distance_month": {
+        "name": "Skifahren: Distanz diesen Monat"
+      },
+      "skiing_distance_year": {
+        "name": "Skifahren: Distanz dieses Jahr"
+      },
+      "skiing_moving_time_week": {
+        "name": "Skifahren: Bewegungszeit diese Woche"
+      },
+      "skiing_moving_time_month": {
+        "name": "Skifahren: Bewegungszeit diesen Monat"
+      },
+      "skiing_moving_time_year": {
+        "name": "Skifahren: Bewegungszeit dieses Jahr"
+      },
+      "skiing_elevation_gain_week": {
+        "name": "Skifahren: Höhenmeter diese Woche"
+      },
+      "skiing_elevation_gain_month": {
+        "name": "Skifahren: Höhenmeter diesen Monat"
+      },
+      "skiing_elevation_gain_year": {
+        "name": "Skifahren: Höhenmeter dieses Jahr"
+      },
+      "skiing_activities_week": {
+        "name": "Skifahren: Aktivitäten diese Woche"
+      },
+      "skiing_activities_month": {
+        "name": "Skifahren: Aktivitäten diesen Monat"
+      },
+      "skiing_activities_year": {
+        "name": "Skifahren: Aktivitäten dieses Jahr"
+      },
+      "swimming_distance_week": {
+        "name": "Schwimmen: Distanz diese Woche"
+      },
+      "swimming_distance_month": {
+        "name": "Schwimmen: Distanz diesen Monat"
+      },
+      "swimming_distance_year": {
+        "name": "Schwimmen: Distanz dieses Jahr"
+      },
+      "swimming_moving_time_week": {
+        "name": "Schwimmen: Bewegungszeit diese Woche"
+      },
+      "swimming_moving_time_month": {
+        "name": "Schwimmen: Bewegungszeit diesen Monat"
+      },
+      "swimming_moving_time_year": {
+        "name": "Schwimmen: Bewegungszeit dieses Jahr"
+      },
+      "swimming_elevation_gain_week": {
+        "name": "Schwimmen: Höhenmeter diese Woche"
+      },
+      "swimming_elevation_gain_month": {
+        "name": "Schwimmen: Höhenmeter diesen Monat"
+      },
+      "swimming_elevation_gain_year": {
+        "name": "Schwimmen: Höhenmeter dieses Jahr"
+      },
+      "swimming_activities_week": {
+        "name": "Schwimmen: Aktivitäten diese Woche"
+      },
+      "swimming_activities_month": {
+        "name": "Schwimmen: Aktivitäten diesen Monat"
+      },
+      "swimming_activities_year": {
+        "name": "Schwimmen: Aktivitäten dieses Jahr"
+      },
+      "studio_distance_week": {
+        "name": "Studio: Distanz diese Woche"
+      },
+      "studio_distance_month": {
+        "name": "Studio: Distanz diesen Monat"
+      },
+      "studio_distance_year": {
+        "name": "Studio: Distanz dieses Jahr"
+      },
+      "studio_moving_time_week": {
+        "name": "Studio: Bewegungszeit diese Woche"
+      },
+      "studio_moving_time_month": {
+        "name": "Studio: Bewegungszeit diesen Monat"
+      },
+      "studio_moving_time_year": {
+        "name": "Studio: Bewegungszeit dieses Jahr"
+      },
+      "studio_elevation_gain_week": {
+        "name": "Studio: Höhenmeter diese Woche"
+      },
+      "studio_elevation_gain_month": {
+        "name": "Studio: Höhenmeter diesen Monat"
+      },
+      "studio_elevation_gain_year": {
+        "name": "Studio: Höhenmeter dieses Jahr"
+      },
+      "studio_activities_week": {
+        "name": "Studio: Aktivitäten diese Woche"
+      },
+      "studio_activities_month": {
+        "name": "Studio: Aktivitäten diesen Monat"
+      },
+      "studio_activities_year": {
+        "name": "Studio: Aktivitäten dieses Jahr"
+      },
+      "fitness": {
+        "name": "Fitness"
+      },
+      "fatigue": {
+        "name": "Ermüdung"
+      },
+      "form": {
+        "name": "Form"
+      },
+      "load_7d": {
+        "name": "Belastung 7 Tage"
+      }
+    }
+  }
+}

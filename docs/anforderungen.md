@@ -1,6 +1,6 @@
 # Anforderungen
 
-Stand 27.12.2026, Entwurf. Ausgangspunkt ist [ulilaun/trackcraft#151](https://github.com/ulilaun/trackcraft/issues/151).
+Stand 27.12.2026. Schritt 1 (siehe [Reihenfolge](#10-reihenfolge)) ist gebaut. Ausgangspunkt ist [ulilaun/trackcraft#151](https://github.com/ulilaun/trackcraft/issues/151).
 „Muss“ gehört in die erste Fassung, „Später“ ausdrücklich nicht.
 
 ## 1. Ziel
@@ -21,7 +21,7 @@ anzeigen, freie Fragen an ein Sprachmodell (dafür gibt es `trackcraft mcp`).
 | V3 | Das Zertifikat wird geprüft, bei eigener CA gegen die angegebene CA. Einen Schalter zum Abschalten der Prüfung gibt es nicht. Ohne CA-Angabe gelten die öffentlichen CAs. | Muss |
 | V4 | Beim Einrichten prüft `GET /access` Adresse und Token. Jede Fehlerursache hat eine eigene Meldung: Name nicht auflösbar, nicht erreichbar, Zertifikat, Token ungültig (401), Name nicht in `allowed_origins` (403 `host_not_allowed`), TrackCraft zu alt. | Muss |
 | V5 | Wird das Token widerrufen, startet Home Assistant die erneute Anmeldung, statt nur Fehler zu protokollieren. | Muss |
-| V6 | Adresse, Token und CA lassen sich später ändern, ohne die Entitäten zu verlieren. | Muss |
+| V6 | Adresse, Token und CA lassen sich später ändern, ohne die Entitäten zu verlieren, auch wenn das neue Token zu einem neuen Zugang gehört. | Muss |
 | V7 | Derselbe Zugang lässt sich nicht zweimal einrichten (eindeutig über die `id` aus `GET /access`). | Muss |
 | V8 | TrackCraft im Heimnetz automatisch finden. | Später |
 
@@ -95,22 +95,24 @@ Herzfrequenz. Die erste Fassung braucht ihn nicht.
 ## 8. Voraussetzungen
 
 - TrackCraft ab 1.5 (Zugänge mit Token, `GET /access`).
-- Mindestversion von Home Assistant: offen, siehe unten. Symbole im eigenen Repository gehen ab 2026.3.
+- Home Assistant ab 2026.3; erst damit gehen Symbole im eigenen Repository.
 
-## 9. Offene Entscheidungen
+## 9. Entscheidungen
 
-| Nr. | Frage | Vorschlag |
+Entschieden am 27.12.2026:
+
+| Nr. | Frage | Entscheidung |
 | :--- | :--- | :--- |
-| O1 | Wie kommt die CA in die Einrichtung: Text einfügen, Datei hochladen oder Pfad angeben? | Inhalt der `.crt` einfügen; geht auf jeder Installationsart |
+| O1 | Wie kommt die CA in die Einrichtung? | Inhalt der `.crt` einfügen; geht auf jeder Installationsart |
 | O2 | Mindestversion von Home Assistant | 2026.3, wegen der Symbole |
-| O3 | Kennzahlen je Sportart (E2): alle deaktiviert anlegen oder die benutzten aktivieren? | alle deaktiviert |
+| O3 | Kennzahlen je Sportart (E2) | alle anlegen, aber deaktiviert |
 | O4 | Bleiben erledigte Einheiten im Kalender? | ja, im Titel gekennzeichnet |
-| O5 | Termine im Kalender anlegen und verschieben, seit Zugänge planen dürfen? | erst nach der lesenden Fassung |
+| O5 | Termine im Kalender anlegen und verschieben? | erst nach der lesenden Fassung |
 | O6 | Lizenz | AGPL-3.0-or-later wie TrackCraft |
 
 ## 10. Reihenfolge
 
-1. Verbindung und Einrichtung (V1–V7), dazu Statistik und Form.
+1. Verbindung und Einrichtung (V1–V7), Statistik, Form und Diagnosedaten. **Gebaut.**
 2. Plan mit Kalender.
 3. Gesundheit und letzte Aktivität.
 4. Anleitung, HACS und erste Veröffentlichung.
