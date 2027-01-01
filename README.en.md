@@ -5,8 +5,7 @@
 Brings values from [TrackCraft](https://github.com/ulilaun/trackcraft) into Home Assistant. The integration only reads
 and talks directly to your TrackCraft at home, without any cloud.
 
-> **Before the first release.** All planned values work, but there is no numbered version yet. The
-> [requirements (German)](docs/anforderungen.md) list what may follow later.
+The [requirements (German)](docs/anforderungen.md) list what may follow later.
 
 ## What you get
 
